@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORION</title>
+<style>
+:root{--bg:#0b0f0c;--pn:#121a14;--ln:#24332a;--tx:#d6e5d9;--mu:#7f9886;--ac:#5fd38a;--wn:#e8b44a;--dn:#ef5b5b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 ui-monospace,Menlo,Consolas,monospace}
+header{position:sticky;top:0;z-index:2;background:var(--pn);border-bottom:1px solid var(--ln);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:.2em;color:var(--ac)}
+h2{font-size:13px;letter-spacing:.15em;color:var(--mu);margin:18px 0 8px;text-transform:uppercase}
+main{max-width:760px;margin:auto;padding:8px 14px 40px}
+.pill{border:1px solid var(--ln);border-radius:3px;padding:2px 8px;font-size:12px}
+.on{background:var(--ac);color:#000}
+#lamp{width:14px;height:14px;border-radius:50%;background:#222;border:1px solid var(--ln)}
+#lamp.lit{background:var(--wn);box-shadow:0 0 12px var(--wn)}
+.sp{flex:1}
+nav{display:flex;gap:4px;margin:12px 0}
+nav button{flex:1}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#0e1510;border:1px solid var(--ln);border-radius:3px;padding:7px 9px}
+button{cursor:pointer;background:#1a2a1f}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);color:#000;font-weight:bold}
+button.stop{background:var(--dn);color:#fff;font-weight:bold}
+button.sel{border-color:var(--ac);color:var(--ac)}
+textarea{width:100%;min-height:90px;resize:vertical}
+textarea.msg{min-height:130px;font-size:17px}
+.big{font-size:17px;padding:10px 16px}
+button.big{min-width:150px}
+.divider{border-top:1px solid var(--ln);margin:22px 0 0;padding-top:10px;color:var(--mu);letter-spacing:.15em;font-size:12px;text-transform:uppercase}
+#keypad{width:120px;height:120px;border-radius:50%;background:#1a2a1f;border:2px solid var(--ln);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#keypad.down{background:var(--wn);border-color:var(--wn);box-shadow:0 0 18px var(--wn)}
+#icsinfo{min-height:44px}
+.grid button.sel{background:var(--ac);color:#000}
+input[type=number]{width:90px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row label{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
+.box{border:1px solid var(--ln);background:var(--pn);padding:10px;border-radius:3px;margin:8px 0}
+.mu{color:var(--mu);font-size:13px}
+.wn{color:var(--wn)}
+.out{white-space:pre-wrap;word-break:break-all;color:var(--ac)}
+.hid{display:none!important}
+#msg{min-height:20px}
+@media print{header,nav,.np{display:none}body{background:#fff;color:#000}.out{color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ORION</h1><span id="ver" class="mu"></span><span id="lamp" title="Output"></span>
+  <span id="st" class="pill">…</span><span id="ssid" class="mu"></span>
+  <span class="sp"></span>
+  <button class="stop" onclick="stopTx()">STOP</button>
+</header>
+<main>
+<nav class="np">
+  <button data-t="tx" class="sel">Transmit</button>
+  <button data-t="cr">Crypto</button>
+  <button data-t="se">Settings</button>
+</nav>
+<div id="msg"></div>
+
+<section id="tx">
+  <div class="box">
+    <div class="m-text">
+      <textarea id="text" class="msg" placeholder="Type your message"></textarea>
+    </div>
+    <div class="row">
+      <label class="big"><input type="checkbox" id="loop"> Repeat until stopped</label>
+      <span class="sp"></span>
+      <button class="pri big" onclick="send()">TRANSMIT</button>
+    </div>
+    <div id="pvbox" class="hid"><span class="mu">Will transmit: </span><span class="out" id="pv"></span></div>
+    <div class="mu" id="prog"></div>
+    <div class="wn" id="wear"></div>
+  </div>
+  <div class="row">
+    <button class="stop" onclick="sos()">SOS distress</button>
+    <span class="mu">Sends SOS in Morse until you press STOP.</span>
+  </div>
+
+  <div class="divider">More options</div>
+  <h2>Transmission</h2>
+  <div class="row">
+    <label>Mode <select id="mode">
+      <option value="morse">Morse (ITU)</option>
+      <option value="tap">Tap code</option>
+      <option value="light">Light rhythm (IALA)</option>
+      <option value="uart">Optical serial 8N1</option>
+      <option value="manchester">Manchester</option>
+    </select></label>
+    <label class="m-morse">WPM <input id="wpm" type="number" min="1" max="40" value="8"></label>
+    <label class="m-tap hid">Unit ms <input id="tap_ms" type="number" min="20" value="200"></label>
+    <label class="m-uart m-manchester hid">Bit ms <input id="bit_ms" type="number" min="2" value="100"></label>
+  </div>
+  <div class="m-morse row"><label><input type="checkbox" id="ics_proc"> Flashing-light procedure: <code>AA AA AA DE &lt;callsign&gt; &lt;BT&gt; … &lt;AR&gt;</code></label></div>
+  <div class="row m-morse">
+    <span class="mu">Insert prosign:</span>
+    <button onclick="ins('<AR>')" title="End of message">AR</button>
+    <button onclick="ins('<BT>')" title="Break / new paragraph">BT</button>
+    <button onclick="ins('<KN>')" title="Go ahead, named station only">KN</button>
+    <button onclick="ins('<SK>')" title="End of work">SK</button>
+    <button onclick="ins('<AS>')" title="Wait">AS</button>
+  </div>
+
+  <div class="m-light hid box">
+    <div class="row">
+      <label>Rhythm <select id="lk">
+        <option value="F">F fixed</option><option value="Fl" selected>Fl flashing</option>
+        <option value="LFl">LFl long-flashing</option><option value="Q">Q quick</option>
+        <option value="VQ">VQ very quick</option><option value="UQ">UQ ultra quick</option>
+        <option value="Iso">Iso isophase</option><option value="Oc">Oc occulting</option>
+        <option value="Mo">Mo Morse letter</option>
+      </select></label>
+      <label>Group <input id="ln" type="number" min="0" max="12" value="1"></label>
+      <label>Period s <input id="lp" type="number" min="0" step="0.5" value="5"></label>
+      <label>Letter <input id="ll" maxlength="1" size="2" value="U"></label>
+      <label><input type="checkbox" id="lfl"> +LFl</label>
+    </div>
+    <div class="row" id="lpre"></div>
+  </div>
+
+  <h2 class="m-text">Encryption</h2>
+  <div class="m-text">
+    <div class="row">
+      <label>Cipher <select id="ci">
+        <option value="none">None (plain)</option>
+        <option value="otp">One-time pad (secure)</option>
+        <option value="vig">Vigenère (weak)</option>
+        <option value="cae">Caesar (weak)</option>
+        <option value="atb">Atbash (no key, weak)</option>
+      </select></label>
+      <label>Key <input id="key" autocomplete="off" placeholder="key / pad / shift"></label>
+      <label><input type="checkbox" id="grp" checked> 5-letter groups</label>
+    </div>
+    <div class="mu" id="cinote"></div>
+  </div>
+
+  <h2>Repetition</h2>
+  <div class="row">
+    <label>Send <input id="rep" type="number" min="1" value="1"> times</label>
+    <span class="mu">when not repeating until stopped</span>
+  </div>
+  <div class="row">
+    <label>Pause between repeats <input id="gap" type="number" min="0" value="5"> s</label>
+    <label><input type="checkbox" id="persist"> Resume after power loss</label>
+  </div>
+
+  <h2>Ship signals (ICS)</h2>
+  <div class="row">
+    <button onclick="quick('NC',5)" title="I am in distress and require immediate assistance">NC distress</button>
+    <span class="mu">Single-letter signals: tap a letter to see its meaning, then send it.</span>
+  </div>
+  <div class="grid" id="ics"></div>
+  <div class="row" id="icsinfo"></div>
+
+  <h2>Manual keying</h2>
+  <div class="row">
+    <button id="keypad" aria-label="Manual key: output is on while pressed"></button>
+    <span class="mu">Press and hold the pad: the output is on while it is pressed.
+      Tap it to send Morse by hand. For safety, the output turns itself off after 10 s
+      if the phone loses the connection.</span>
+  </div>
+</section>
+
+<section id="cr" class="hid">
+  <h2>One-time pad generator</h2>
+  <p class="mu">Print two copies: one per station. Use each pad once, in order, then destroy it.
+  A pad that is reused, or not truly random, can be broken. Generated by your browser with crypto.getRandomValues; it is never sent to the device.</p>
+  <div class="row np"><label>Groups <input id="pg" type="number" value="60" min="5"></label>
+    <button onclick="genPad()">Generate</button><button onclick="print()">Print</button></div>
+  <div class="box out" id="pad"></div>
+
+  <h2>Decrypt received text</h2>
+  <div class="row">
+    <select id="dci"><option value="otp">One-time pad</option><option value="vig">Vigenère</option>
+      <option value="cae">Caesar</option><option value="atb">Atbash</option></select>
+    <input id="dkey" placeholder="key / pad / shift" autocomplete="off">
+  </div>
+  <textarea id="din" placeholder="Received cipher text"></textarea>
+  <div class="row"><button onclick="decrypt()">Decrypt</button></div>
+  <div class="box out" id="dout"></div>
+</section>
+
+<section id="se" class="hid">
+  <h2>Network</h2>
+  <div class="box">
+    <div class="row"><label>SSID <input id="s_ssid" maxlength="32" placeholder="ORION-XXXX"></label>
+      <label>Channel <input id="s_ch" type="number" min="1" max="13"></label></div>
+    <div class="row"><label><input type="checkbox" id="s_open"> Open network (no password)</label></div>
+    <div class="row"><label>New Wi-Fi password <input id="s_wp" type="password" minlength="8" maxlength="63" placeholder="8–63 chars, blank = keep"></label></div>
+    <p class="mu">Network changes restart the access point. Reconnect afterwards.</p>
+  </div>
+  <h2>Web login</h2>
+  <div class="box">
+    <div class="row"><label>New login password <input id="s_up" type="password" placeholder="blank = keep"></label>
+      <label><input type="checkbox" id="s_uc"> Remove login</label></div>
+    <p class="mu">User name is <b>orion</b>. On an open network the login travels unencrypted, so set a Wi-Fi password too.</p>
+  </div>
+  <h2>Station</h2>
+  <div class="box"><div class="row"><label>Call sign <input id="s_cs" maxlength="16"></label></div></div>
+  <h2>Output</h2>
+  <div class="box">
+    <div class="row">
+      <span class="mu">Output on GPIO0.</span>
+      <label><input type="checkbox" id="s_al"> Active low (output on when GPIO0 is LOW)</label>
+    </div>
+    <div class="row"><label><input type="checkbox" id="s_led"> Mirror on the blue LED (GPIO2)</label></div>
+    <div class="row"><label>Shortest segment ms <input id="s_mu" type="number" min="10" max="1000"></label>
+      <span class="mu">Mechanical relays: 40 ms or more. MOSFET/SSR: 10 ms.</span></div>
+  </div>
+  <div class="row"><button class="pri" onclick="saveCfg()">Save settings</button><span class="sp"></span>
+    <button class="stop" onclick="factory()">Factory reset</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let CFG={};
+const ICS={A:"I have a diver down; keep well clear at slow speed",B:"I am taking in, discharging or carrying dangerous goods",C:"Affirmative",D:"Keep clear of me; I am manoeuvring with difficulty",E:"I am altering my course to starboard",F:"I am disabled; communicate with me",G:"I require a pilot",H:"I have a pilot on board",I:"I am altering my course to port",J:"I am on fire and have dangerous cargo on board: keep well clear of me",K:"I wish to communicate with you",L:"You should stop your vessel instantly",M:"My vessel is stopped and making no way through the water",N:"Negative",O:"Man overboard",P:"At sea: my nets have come fast upon an obstruction / In harbour: all persons report on board",Q:"My vessel is healthy and I request free pratique",S:"I am operating astern propulsion",T:"Keep clear of me; I am engaged in pair trawling",U:"You are running into danger",V:"I require assistance",W:"I require medical assistance",X:"Stop carrying out your intentions and watch for my signals",Y:"I am dragging my anchor",Z:"I require a tug"};
+const LP=[["North cardinal","Q",0,0],["East cardinal","Q",3,10],["South cardinal","Q",6,15,1],["West cardinal","Q",9,15],["Isolated danger","Fl",2,5],["Safe water","Iso",1,4],["Safe water Mo(A)","Mo",1,6,0,"A"],["Lighthouse Fl(3) 15s","Fl",3,15]];
+function say(t,c){$('msg').innerHTML=t?`<div class="box ${c||''}">${t}</div>`:''}
+async function api(p,b){
+  const r=await fetch(p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+  const j=await r.json().catch(()=>({error:r.status+' '+r.statusText}));
+  if(!r.ok||j.error)throw new Error(j.error||r.status);
+  return j;
+}
+// --- tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('sel',x===b));
+  ['tx','cr','se'].forEach(s=>$(s).classList.toggle('hid',s!==b.dataset.t));
+  if(b.dataset.t==='se')loadCfg();
+});
+// --- ciphers (A-Z only; digits spelled out as in military practice)
+const DIG=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
+const letters=s=>s.toUpperCase().replace(/[0-9]/g,d=>DIG[d]).replace(/[^A-Z]/g,'');
+const codes=s=>[...letters(s)].map(c=>c.charCodeAt(0)-65);
+const str=a=>a.map(n=>String.fromCharCode(65+((n%26)+26)%26)).join('');
+const groups=s=>(s.match(/.{1,5}/g)||[]).join(' ');
+function cipher(kind,text,key,dir){
+  const p=codes(text);
+  if(kind==='atb')return str(p.map(c=>25-c));
+  if(kind==='cae'){const k=parseInt(key,10);if(isNaN(k))throw new Error('Caesar key must be a number');return str(p.map(c=>c+dir*k))}
+  const k=codes(key);
+  if(!k.length)throw new Error('Key is empty');
+  if(kind==='otp'&&k.length<p.length)throw new Error(`Pad too short: need ${p.length} letters, have ${k.length}`);
+  return str(p.map((c,i)=>c+dir*k[i%k.length]));
+}
+// --- build what is sent
+function finalText(){
+  let t=$('text').value.trim();
+  const ci=$('ci').value;
+  if(ci!=='none'){t=cipher(ci,t,$('key').value,1);if($('grp').checked)t=groups(t)}
+  if($('mode').value==='morse'&&$('ics_proc').checked){
+    const cs=CFG.callsign||'';
+    t=`AA AA AA${cs?' DE '+cs:''} <BT> ${t} <AR>`;
+  }
+  return t;
+}
+function job(){
+  const m=$('mode').value,j={mode:m,repeat:$('loop').checked?0:Math.max(1,+$('rep').value),gap:+$('gap').value,persist:$('persist').checked};
+  if(m==='light')j.light={kind:$('lk').value,n:+$('ln').value,period:+$('lp').value,letter:$('ll').value,lfl:$('lfl').checked};
+  else j.text=finalText();
+  j.wpm=+$('wpm').value;j.tap_ms=+$('tap_ms').value;j.bit_ms=+$('bit_ms').value;
+  return j;
+}
+function preview(){
+  const m=$('mode').value;
+  document.querySelectorAll('[class*="m-"]').forEach(e=>{
+    const cl=[...e.classList].filter(c=>c.startsWith('m-'));
+    e.classList.toggle('hid',!cl.some(c=>c==='m-'+m||(c==='m-text'&&m!=='light')));
+  });
+  const ci=$('ci').value;
+  $('cinote').innerHTML=ci==='otp'?'<span class="wn">Each pad letter may be used only once. Cross out used groups.</span>':
+    (ci==='none'?'':ci==='atb'||ci==='cae'||ci==='vig'?'<span class="wn">Classical cipher: hides text from casual eyes only, not from an adversary.</span>':'');
+  try{
+    if(m==='light'){$('pvbox').classList.remove('hid');const L=job().light;$('pv').textContent=`${L.kind}${L.n>1||(L.n===0&&/Q/.test(L.kind))?'('+(L.n||'cont.')+')':''}${L.kind==='Mo'?'('+L.letter.toUpperCase()+')':''}${L.lfl?' + LFl':''} ${L.period||''}${L.period?'s':''}`}
+    else{const f=finalText();$('pv').textContent=f||'—';$('pvbox').classList.toggle('hid',f===$('text').value.trim())}
+  }catch(e){$('pv').textContent='⚠ '+e.message}
+}
+['mode','text','ci','key','grp','ics_proc','lk','ln','lp','ll','lfl','loop'].forEach(id=>{$(id).oninput=preview;$(id).onchange=preview});
+function ins(s){const t=$('text'),p=t.selectionStart;t.value=t.value.slice(0,p)+s+t.value.slice(t.selectionEnd);t.focus();preview()}
+async function send(j){
+  try{const r=await api('/api/send',j||job());say(`Transmitting. Unit ${r.unit} ms.`)}catch(e){say(e.message,'wn')}
+}
+function quick(t,gap){send({mode:'morse',text:t,wpm:+$('wpm').value,repeat:0,gap:gap,persist:false})}
+function sos(){if(confirm('Send SOS distress continuously until stopped?\nA false distress signal is illegal and can send rescuers out.'))quick('<SOS>',3)}
+async function stopTx(){try{await api('/api/stop',{});say('Stopped.')}catch(e){say(e.message,'wn')}}
+// --- ICS grid and light presets
+for(const k in ICS){const b=document.createElement('button');b.textContent=k;b.title=ICS[k];
+  b.onclick=()=>{
+    document.querySelectorAll('#ics button').forEach(x=>x.classList.toggle('sel',x===b));
+    $('icsinfo').innerHTML='';
+    const t=document.createElement('span');t.innerHTML=`<b>${k}</b>: ${ICS[k]} `;
+    const go=document.createElement('button');go.className='pri';go.textContent=`Send ${k} until stopped`;go.onclick=()=>quick(k,3);
+    $('icsinfo').append(t,go);
+  };
+  $('ics').appendChild(b)}
+LP.forEach(([n,k,g,p,l,ch])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{
+  $('lk').value=k;$('ln').value=g;$('lp').value=p;$('lfl').checked=!!l;if(ch)$('ll').value=ch;$('loop').checked=true;$('gap').value=0;preview()};$('lpre').appendChild(b)});
+// --- manual key: every press and release is queued and sent in order, so
+// rapid taps can never arrive as "off" before "on" and leave the lamp lit.
+const kp=$('keypad'),kq=[];let kbusy=false,kdown=false;
+async function kpump(){
+  if(kbusy)return;kbusy=true;
+  while(kq.length){const on=kq.shift();try{await api('/api/manual',{on})}catch(e){say(e.message,'wn')}}
+  kbusy=false;
+}
+function key(on){if(kdown===on)return;kdown=on;kp.classList.toggle('down',on);kq.push(on);kpump()}
+kp.onpointerdown=e=>{e.preventDefault();kp.setPointerCapture(e.pointerId);key(true)};
+kp.onpointerup=kp.onpointercancel=kp.onlostpointercapture=()=>key(false);
+kp.oncontextmenu=e=>e.preventDefault();
+// --- status
+function wearTime(h){return h<48?Math.round(h)+' hours':Math.round(h/24)+' days'}
+async function poll(){
+  try{
+    const s=await api('/api/status');
+    $('ver').textContent=s.version||'';
+    $('st').textContent=s.state.toUpperCase()+(s.mode&&s.state!=='idle'?' · '+s.mode:'');
+    $('st').classList.toggle('on',s.state!=='idle');
+    $('lamp').classList.toggle('lit',!!s.out);
+    $('prog').textContent=s.state==='idle'?`Free heap ${s.heap} B`:
+      `Pass ${s.rep+1}${s.reps?'/'+s.reps:' (continuous)'} · ${Math.round(100*(s.pos-1)/Math.max(1,s.len))}% · unit ${s.unit} ms${s.persist?' · resumes after power loss':''} · heap ${s.heap} B`;
+    const loop=s.state!=='idle'&&s.reps===0;
+    $('wear').textContent=s.rate&&loop?`About ${s.rate.toLocaleString()} switches per hour. A mechanical relay is rated for roughly 100,000 switches at full load: about ${wearTime(100000/s.rate)} at this rate. A MOSFET or solid-state output does not wear.`:'';
+  }catch(e){$('st').textContent='OFFLINE';$('st').classList.remove('on')}
+  setTimeout(poll,1000);
+}
+// --- crypto tools
+function genPad(){
+  const n=Math.max(5,+$('pg').value),a=new Uint8Array(n*5*2),out=[];
+  crypto.getRandomValues(a);
+  for(const v of a){if(v<234)out.push(String.fromCharCode(65+v%26));if(out.length===n*5)break}
+  while(out.length<n*5){const v=crypto.getRandomValues(new Uint8Array(1))[0];if(v<234)out.push(String.fromCharCode(65+v%26))}
+  const g=groups(out.join('')).split(' ');let s='';
+  g.forEach((x,i)=>s+=x+((i+1)%10?' ':'\n'));
+  $('pad').textContent=s;
+}
+function decrypt(){
+  try{$('dout').textContent=groups(cipher($('dci').value,$('din').value,$('dkey').value,-1))}catch(e){$('dout').textContent='⚠ '+e.message}
+}
+// --- settings
+async function loadCfg(){
+  try{CFG=await api('/api/config')}catch(e){return say(e.message,'wn')}
+  $('ssid').textContent=CFG.ssid+(CFG.open?' · OPEN':' · WPA2');
+  $('s_ssid').value=CFG.ssid_set;$('s_ch').value=CFG.channel;$('s_open').checked=CFG.open;
+  $('s_cs').value=CFG.callsign;
+  $('s_al').checked=CFG.active_low;$('s_led').checked=CFG.led_mirror;$('s_mu').value=CFG.min_unit;$('s_wp').value='';$('s_up').value='';$('s_uc').checked=false;
+  preview();
+}
+async function saveCfg(){
+  const b={ssid:$('s_ssid').value,channel:+$('s_ch').value,callsign:$('s_cs').value,
+    active_low:$('s_al').checked,led_mirror:$('s_led').checked,min_unit:+$('s_mu').value};
+  if($('s_open').checked){if(!CFG.open&&!confirm('Remove the Wi-Fi password? Anyone in range will be able to connect.'))return;b.wifi_open=true}
+  else if($('s_wp').value)b.wifi_pass=$('s_wp').value;
+  else if(CFG.open)return say('Enter a Wi-Fi password (8–63 characters) or tick "Open network".','wn');
+  if($('s_uc').checked)b.ui_clear=true;else if($('s_up').value)b.ui_pass=$('s_up').value;
+  try{const r=await api('/api/config',b);
+    say(r.restart?'Saved. ORION is restarting. Reconnect to the network in about 10 s.':'Saved.');
+    if(!r.restart)loadCfg();
+  }catch(e){say(e.message,'wn')}
+}
+async function factory(){
+  if(!confirm('Erase all settings, including passwords? The network becomes open again.'))return;
+  try{await api('/api/factory',{});say('Reset. Reconnect to the open ORION network in about 10 s.')}catch(e){say(e.message,'wn')}
+}
+loadCfg();poll();preview();
+</script>
+</body>
+</html>

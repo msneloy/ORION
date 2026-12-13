@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORION web flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+body{margin:0;background:#0b0f0c;color:#d6e5d9;font:16px/1.55 ui-monospace,Menlo,Consolas,monospace}
+main{max-width:680px;margin:auto;padding:24px 18px 48px}
+h1{color:#5fd38a;letter-spacing:.2em;margin:0 0 4px}
+h2{font-size:14px;letter-spacing:.15em;color:#7f9886;text-transform:uppercase;margin:28px 0 8px}
+a{color:#5fd38a}
+.box{border:1px solid #24332a;background:#121a14;border-radius:4px;padding:14px;margin:12px 0}
+.mu{color:#7f9886}
+.wn{color:#e8b44a}
+esp-web-install-button{--esp-tools-button-color:#5fd38a;--esp-tools-button-text-color:#000}
+li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>ORION</h1>
+  <div class="mu">Optical Relay for Information and Operational Navigation</div>
+  <p>Turns an ESP-01S relay board into a Wi-Fi controlled signal light: Morse code,
+  ship signals, lighthouse rhythms and more, from any phone. Free and open source.</p>
+
+  <h2>Install</h2>
+  <div class="box">
+    <ol>
+      <li>Put the ESP-01S on a USB serial adapter (CH340 "ESP-01 programmer").
+        If the adapter has a <b>PROG / UART</b> switch, set it to <b>PROG</b>.</li>
+      <li>Plug it into this computer and press the button. Pick the adapter's serial port.</li>
+      <li>For a first install, tick <b>Erase device</b>. Leave it unticked to update and keep your settings.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <span slot="unsupported" class="wn">This browser cannot reach USB serial ports.
+        Use Chrome or Edge on a desktop computer.</span>
+      <span slot="not-allowed" class="wn">The flasher needs a secure page (https).</span>
+    </esp-web-install-button>
+  </div>
+
+  <h2>Then</h2>
+  <div class="box">
+    <ol>
+      <li>Move the ESP-01S onto the <b>ESP-01S Relay v1.0</b> board and power it with 5 V.</li>
+      <li>Join the open Wi-Fi network <b>ORION-XXXX</b>. The control page opens by itself,
+        or go to <b>http://192.168.4.1</b>.</li>
+      <li>In <b>Settings</b>, set a Wi-Fi password. Until you do, anyone in range can control the light.</li>
+      <li>Check the relay with the round key pad. If it is on while idle, untick <b>Active low</b>.</li>
+    </ol>
+  </div>
+
+  <p class="mu">Source, documentation and releases:
+    <a href="https://github.com/msneloy/ORION">github.com/msneloy/ORION</a>.
+    Flasher powered by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Host tools for flashing (pip install -r requirements.txt)
+esptool==5.7.0

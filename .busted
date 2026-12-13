@@ -1,0 +1,10 @@
+return {
+  _all = {
+    lpath = "src/?.lua;spec/?.lua",
+    helper = "spec/helpers/nodemcu.lua",
+  },
+  default = {
+    ROOT = { "spec" },
+    pattern = "_spec",
+  },
+}

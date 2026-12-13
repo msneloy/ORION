@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - uses: leafo/gh-actions-luarocks@v6
+      - name: Install test tools
+        run: |
+          luarocks install busted 2.3.0-1
+          luarocks install luacheck 1.2.0-1
+          luarocks install luacov 0.17.0-1
+      - run: make lint
+      - run: make coverage LUA=lua
+
+  image:
+    name: Build flash image
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # git describe needs the tags for the version string
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.1.5"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Restore firmware build
+        id: fw
+        uses: actions/cache@v6
+        with:
+          path: |
+            build/nodemcu.bin
+            build/luac.cross
+          key: firmware-${{ hashFiles('firmware/config/**', 'Makefile') }}
+      - name: Build NodeMCU firmware
+        if: steps.fw.outputs.cache-hit != 'true'
+        run: make firmware CONTAINER=docker
+      - name: Build ORION image and web flasher
+        # -o: the cached firmware is up to date; do not rebuild it.
+        run: make image site LUA=lua -o build/nodemcu.bin -o build/luac.cross
+      - name: Checksums
+        run: cd build && sha256sum orion.bin lfs.img > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: orion-${{ github.sha }}
+          path: |
+            build/orion.bin
+            build/lfs.img
+            build/SHA256SUMS
+      - uses: actions/upload-pages-artifact@v5
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          path: build/site
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: image
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: orion-${{ github.sha }}
+          path: dist
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            /^## \[/ { on = index($0, "[" v "]") > 0; next }
+            on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no section for $version"; exit 1; }
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp LICENSE THIRD_PARTY.md dist/
+          prerelease=""
+          case "$GITHUB_REF_NAME" in v0.*|*-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" $prerelease \
+            --title "ORION $GITHUB_REF_NAME" --notes-file notes.md \
+            dist/orion.bin dist/lfs.img dist/SHA256SUMS dist/LICENSE dist/THIRD_PARTY.md
+
+  pages:
+    name: Deploy web flasher
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: release
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
