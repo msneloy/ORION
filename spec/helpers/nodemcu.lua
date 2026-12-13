@@ -80,7 +80,21 @@ file = {
   rename = function(a, b) M.files[b] = M.files[a]; M.files[a] = nil end,
 }
 
-node = { heap = function() return 40000 end }
+node = {
+  heap = function() return 40000 end,
+  getcpufreq = function() return 80 end,
+  bootreason = function() return 2, 6 end,
+  info = function(group)
+    return ({
+      hw = { chip_id = 6424074, flash_size = 1024, flash_speed = 40000000 },
+      lfs = { lfs_used = 55312, lfs_size = 65536 },
+      sw_version = { node_version_major = 3, node_version_minor = 0, node_version_revision = 0,
+        git_commit_id = "c8faff28e7e1676c7d14ece13e2cbb293860337e" },
+    })[group]
+  end,
+}
+file.fsinfo = function() return 459330, 1004, 460334 end
+wifi = { getchannel = function() return 6 end, ap = { getclient = function() return { ["aa"] = "192.168.4.2" } end } }
 sjson = {
   encode = function() return "{}" end,
   decode = function() return M.json end,

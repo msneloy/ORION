@@ -7,6 +7,24 @@ taken from its section below.
 
 ## [Unreleased]
 
+### Added
+
+- System panel with live ESP8266 facts (CPU clock, uptime, free RAM, code and
+  settings storage, flash, Wi-Fi clients and channel, relay cycles, last reset
+  reason, chip ID, NodeMCU version), served by the new `GET /api/sys`.
+- The ICS signal R ("Received"), missing from the list before.
+- README: the full name, an animated how-it-works illustration and screenshots of
+  the control page. `make social` renders the GitHub social preview image.
+
+### Changed
+
+- The control page is redesigned as a ship's console. On a desktop it fits on one
+  screen in three columns, with the tabs in the top bar; on a phone it is one column.
+- The header spells out "Optical Relay for Information and Operational Navigation",
+  with the ORION initials highlighted, animated, and lit while the output is on.
+- Ship signals are listed with their meanings and a search box; tap a letter to send.
+- Telemetry shows the job's state, mode, pass, unit, switch rate and progress.
+
 ## [0.1.0] - 2026-12-13
 
 First public pre-release. Runs on an ESP-01S plugged into the off-the-shelf

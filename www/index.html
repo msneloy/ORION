@@ -2,130 +2,236 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06090c">
 <title>ORION</title>
 <style>
-:root{--bg:#0b0f0c;--pn:#121a14;--ln:#24332a;--tx:#d6e5d9;--mu:#7f9886;--ac:#5fd38a;--wn:#e8b44a;--dn:#ef5b5b}
+:root{--bg:#06090c;--pn:#0c1218;--ln:#1b2731;--l2:#2a3b49;--tx:#d3e1ea;--mu:#6d8393;--ac:#ffb000;--ok:#3ddc84;--dn:#ff4545}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 ui-monospace,Menlo,Consolas,monospace}
-header{position:sticky;top:0;z-index:2;background:var(--pn);border-bottom:1px solid var(--ln);padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-h1{font-size:17px;margin:0;letter-spacing:.2em;color:var(--ac)}
-h2{font-size:13px;letter-spacing:.15em;color:var(--mu);margin:18px 0 8px;text-transform:uppercase}
-main{max-width:760px;margin:auto;padding:8px 14px 40px}
-.pill{border:1px solid var(--ln);border-radius:3px;padding:2px 8px;font-size:12px}
-.on{background:var(--ac);color:#000}
-#lamp{width:14px;height:14px;border-radius:50%;background:#222;border:1px solid var(--ln)}
-#lamp.lit{background:var(--wn);box-shadow:0 0 12px var(--wn)}
-.sp{flex:1}
-nav{display:flex;gap:4px;margin:12px 0}
-nav button{flex:1}
-button,input,select,textarea{font:inherit;color:var(--tx);background:#0e1510;border:1px solid var(--ln);border-radius:3px;padding:7px 9px}
-button{cursor:pointer;background:#1a2a1f}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--tx);font:14px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  background:var(--bg);background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:32px 32px}
+/* header: brand, annunciators, STOP */
+.top{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto auto;gap:8px 18px;align-items:center;
+  padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+  background:linear-gradient(#0f171f,#0a1016);border-bottom:1px solid var(--l2);box-shadow:0 2px 0 #000}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0}
+h1{margin:0;font-size:12.5px;line-height:1.25;letter-spacing:.12em;font-weight:600;color:#93a8b8;text-transform:uppercase;white-space:nowrap}
+h1 .k{color:var(--ac);font-size:1.8em;font-weight:800;letter-spacing:.02em;transition:text-shadow .15s}
+h1 .s{color:var(--l2)}
+h1.live .k{animation:sweep 7s infinite}
+h1.tx .k{text-shadow:0 0 12px var(--ac),0 0 2px #fff}
+@keyframes sweep{0%,8%,100%{text-shadow:none}4%{text-shadow:0 0 14px var(--ac),0 0 2px #fff}}
+#ver{font-size:10px;color:var(--mu);letter-spacing:.1em}
+.ann{display:flex;gap:6px;justify-content:flex-end}
+.cell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 10px;min-width:74px;min-height:42px;border:1px solid var(--ln);background:#070c10}
+.lb{font-size:9px;letter-spacing:.2em;color:var(--mu);text-transform:uppercase}
+.cell>b{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lamp{width:14px;height:14px;border-radius:50%;background:#1a2026;border:1px solid var(--l2)}
+#lamp.lit{background:var(--ac);border-color:#ffd47a;box-shadow:0 0 10px var(--ac)}
+.pill{color:var(--mu)}
+.pill.on{color:var(--ok)}.pill.off{color:var(--dn)}
+.top .stop{min-height:42px;padding:0 20px;background:var(--dn);color:#fff;border-color:var(--dn)}
+.top .stop:hover{background:#ff6b6b}
+/* layout */
+main{padding:12px max(14px,1.6vw,env(safe-area-inset-left)) 32px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--l2);background:#080d12;margin-bottom:12px}
+.hn{display:none;margin:0}
+.hn button{min-height:42px}
+nav button{border:0;border-radius:0;min-height:44px;background:transparent;color:var(--mu);letter-spacing:.22em}
+nav button+button{border-left:1px solid var(--l2)}
+nav button.sel{color:var(--ac);background:#101920;box-shadow:inset 0 -2px var(--ac)}
+nav b{color:var(--l2);margin-right:6px}
+nav button.sel b{color:var(--ac)}
+.deck{display:flex;flex-direction:column;gap:12px}
+.col{display:contents}
+.duo{display:grid;gap:12px}
+/* panels */
+.pnl{position:relative;background:linear-gradient(180deg,#0e151c,#0a1016);border:1px solid var(--ln);padding:12px 14px 14px}
+.pnl::before,.pnl::after{content:"";position:absolute;width:10px;height:10px;border:solid var(--ac);opacity:.75}
+.pnl::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.pnl::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.ph{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:11px;letter-spacing:.22em;color:var(--mu);text-transform:uppercase}
+.ph i{font-style:normal;color:var(--ac);border:1px solid var(--l2);padding:0 5px}
+.ph::after{content:"";flex:1;height:1px;background:var(--ln)}
+.pnl.red::before,.pnl.red::after{border-color:var(--dn)}
+.pnl.red .ph i{color:var(--dn)}
+/* controls */
+button,input,select,textarea{font:inherit;color:var(--tx);background:#070b0f;border:1px solid var(--l2);border-radius:2px;padding:8px 10px}
+button{cursor:pointer;background:#111b24;min-height:38px;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
 button:hover{border-color:var(--ac)}
-button.pri{background:var(--ac);color:#000;font-weight:bold}
-button.stop{background:var(--dn);color:#fff;font-weight:bold}
+button:active{transform:translateY(1px)}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--ac);border-color:var(--ac)}
+input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px;margin:0}
+input[type=number]{width:84px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#150e00;font-weight:800;letter-spacing:.24em}
+button.pri:hover{background:#ffc53d}
+button.stop{background:transparent;border-color:var(--dn);color:var(--dn);font-weight:800;letter-spacing:.16em}
+button.stop:hover{background:var(--dn);color:#fff}
 button.sel{border-color:var(--ac);color:var(--ac)}
 textarea{width:100%;min-height:90px;resize:vertical}
-textarea.msg{min-height:130px;font-size:17px}
-.big{font-size:17px;padding:10px 16px}
-button.big{min-width:150px}
-.divider{border-top:1px solid var(--ln);margin:22px 0 0;padding-top:10px;color:var(--mu);letter-spacing:.15em;font-size:12px;text-transform:uppercase}
-#keypad{width:120px;height:120px;border-radius:50%;background:#1a2a1f;border:2px solid var(--ln);
-  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
-#keypad.down{background:var(--wn);border-color:var(--wn);box-shadow:0 0 18px var(--wn)}
-#icsinfo{min-height:44px}
-.grid button.sel{background:var(--ac);color:#000}
-input[type=number]{width:90px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
-.row label{display:flex;gap:6px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px}
-.box{border:1px solid var(--ln);background:var(--pn);padding:10px;border-radius:3px;margin:8px 0}
-.mu{color:var(--mu);font-size:13px}
-.wn{color:var(--wn)}
-.out{white-space:pre-wrap;word-break:break-all;color:var(--ac)}
+textarea.msg{min-height:150px;font-size:18px;letter-spacing:.06em;text-transform:uppercase;background:#04070a}
+textarea.msg::placeholder{text-transform:none;letter-spacing:0}
+.big{font-size:16px;min-height:54px;padding:10px 22px}
+label.big{padding:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.row label{display:flex;gap:7px;align-items:center}
+.sp{flex:1}
+.mu{color:var(--mu);font-size:12.5px}
+.wn{color:var(--ac)}
+.out{white-space:pre-wrap;word-break:break-all;color:var(--ok)}
+.box{border:1px solid var(--ln);background:#070b0f;padding:10px;margin:10px 0 0}
 .hid{display:none!important}
-#msg{min-height:20px}
-@media print{header,nav,.np{display:none}body{background:#fff;color:#000}.out{color:#000}}
+code{color:var(--ac);word-break:break-word}
+#msg:empty{display:none}
+#msg .box{margin:0 0 12px;border-left:3px solid var(--ok)}
+#msg .box.wn{border-left-color:var(--ac)}
+/* telemetry */
+.tele{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+#lamp2{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a3036,#0b0e11);border:2px solid var(--l2);box-shadow:0 0 0 5px #070b0f,0 0 0 6px var(--ln),inset 0 0 12px #000}
+#lamp2.lit{background:radial-gradient(circle at 40% 35%,#fff5d6,var(--ac) 55%,#a26a00);border-color:#ffd47a;box-shadow:0 0 0 5px #070b0f,0 0 0 6px var(--ac),0 0 30px var(--ac)}
+.rds{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px 8px}
+.rd{border-left:2px solid var(--l2);padding:1px 0 1px 8px;min-width:0}
+.rd b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;margin-top:14px;border:1px solid var(--ln);background:#05080b repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--ln) calc(10% - 1px) 10%)}
+.bar i{display:block;height:100%;width:0;background:var(--ac);box-shadow:0 0 8px var(--ac);transition:width .4s}
+.sy{grid-template-columns:repeat(auto-fit,minmax(124px,1fr))}
+.sy b{font-size:13px}
+.mb{display:block;height:3px;margin-top:4px;background:var(--ln)}
+.mb i{display:block;height:100%;width:0;background:var(--ok)}
+#air{margin-top:10px;min-height:20px;color:var(--ok);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wear{margin-top:8px;font-size:12.5px}
+/* ICS and keypad */
+#icsq{width:100%}
+.ics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:4px}
+.sig{display:grid;grid-template-columns:36px 1fr;gap:9px;align-items:center;padding:3px 8px 3px 3px;border:1px solid var(--ln);background:#070b0f}
+.sig button{min-height:34px;height:100%;padding:0;color:var(--ac);font-size:17px;font-weight:800}
+.sig button:hover{background:var(--ac);color:#000}
+.sig span{font:12.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#c3d3de}
+.kp{display:flex;gap:18px;align-items:center}
+#keypad{flex:none;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#27333d,#0b1117);border:3px solid var(--l2);
+  box-shadow:0 0 0 7px #070b0f,0 0 0 8px var(--l2);margin:9px;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#keypad.down{background:radial-gradient(circle at 40% 35%,#fff5d6,var(--ac) 60%);border-color:#ffd47a;box-shadow:0 0 0 7px #070b0f,0 0 0 8px var(--ac),0 0 34px var(--ac)}
+footer{margin-top:22px;text-align:center;font-size:10px;letter-spacing:.2em;color:var(--l2)}
+/* phones */
+@media (max-width:760px){
+  .top{grid-template-columns:1fr auto}
+  h1{white-space:normal;font-size:11px;letter-spacing:.08em}
+  .ann{grid-column:1/-1;grid-row:2}
+  .cell{flex:1;min-width:0}
+  button.pri.big{flex:1 1 100%}
+  nav b,#ver{display:none}
+}
+/* desktops: two columns, things spread out */
+@media (min-width:1000px){
+  body{font-size:14.5px}
+  .deck{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px max(12px,1vw);align-items:start}
+  .col{display:grid;gap:12px;align-content:start}
+  .c3{grid-column:1/-1}
+  .pnl{padding:16px 18px 18px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .duo>.pnl{margin:0}
+}
+@media (min-width:1400px){
+  .deck{grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr) minmax(0,1.3fr)}
+  .c3{grid-column:auto}
+  .c3 .pnl{display:flex;flex-direction:column;max-height:calc(100vh - 100px);min-height:420px}
+  .c3 .ics{overflow-y:auto;padding-right:4px;scrollbar-color:var(--l2) transparent}
+}
+@media (min-width:1680px){
+  .top{grid-template-columns:auto minmax(420px,1fr) auto auto}
+  .hn{display:grid}
+  .mn{display:none}
+}
+@media (min-width:2200px){body{font-size:16px}}
+@media print{.top,nav,.np,footer{display:none}body{background:#fff;color:#000}.pnl{border:0;background:none}.pnl::before,.pnl::after{display:none}.out{color:#000}}
 </style>
 </head>
 <body>
-<header>
-  <h1>ORION</h1><span id="ver" class="mu"></span><span id="lamp" title="Output"></span>
-  <span id="st" class="pill">…</span><span id="ssid" class="mu"></span>
-  <span class="sp"></span>
+<header class="top">
+  <div class="brand">
+    <h1 id="brand" aria-label="ORION: Optical Relay for Information and Operational Navigation">Optical Relay for Information and Operational Navigation</h1>
+    <span id="ver"></span>
+  </div>
+  <nav class="np hn">
+    <button data-t="tx" class="sel"><b>01</b>TRANSMIT</button>
+    <button data-t="cr"><b>02</b>CRYPTO</button>
+    <button data-t="se"><b>03</b>SETTINGS</button>
+  </nav>
+  <div class="ann">
+    <div class="cell"><span class="lb">Output</span><span id="lamp" title="Output"></span></div>
+    <div class="cell"><span class="lb">Status</span><b id="st" class="pill">…</b></div>
+    <div class="cell"><span class="lb">Net</span><b id="ssid">—</b></div>
+    <div class="cell" title="UTC from this device's clock (ORION has no clock)"><span class="lb">UTC</span><b id="utc">--:--:--</b></div>
+  </div>
   <button class="stop" onclick="stopTx()">STOP</button>
 </header>
 <main>
-<nav class="np">
-  <button data-t="tx" class="sel">Transmit</button>
-  <button data-t="cr">Crypto</button>
-  <button data-t="se">Settings</button>
+<nav class="np mn">
+  <button data-t="tx" class="sel"><b>01</b>TRANSMIT</button>
+  <button data-t="cr"><b>02</b>CRYPTO</button>
+  <button data-t="se"><b>03</b>SETTINGS</button>
 </nav>
 <div id="msg"></div>
 
-<section id="tx">
-  <div class="box">
-    <div class="m-text">
-      <textarea id="text" class="msg" placeholder="Type your message"></textarea>
-    </div>
+<section id="tx" class="deck">
+ <div class="col">
+  <div class="pnl" style="order:1">
+    <div class="ph"><i>TX</i>Message</div>
+    <textarea id="text" class="msg" placeholder="Type your message"></textarea>
     <div class="row">
       <label class="big"><input type="checkbox" id="loop"> Repeat until stopped</label>
       <span class="sp"></span>
       <button class="pri big" onclick="send()">TRANSMIT</button>
     </div>
-    <div id="pvbox" class="hid"><span class="mu">Will transmit: </span><span class="out" id="pv"></span></div>
-    <div class="mu" id="prog"></div>
-    <div class="wn" id="wear"></div>
-  </div>
-  <div class="row">
-    <button class="stop" onclick="sos()">SOS distress</button>
-    <span class="mu">Sends SOS in Morse until you press STOP.</span>
+    <div id="pvbox" class="hid box"><span class="mu">Will transmit: </span><span class="out" id="pv"></span></div>
   </div>
 
-  <div class="divider">More options</div>
-  <h2>Transmission</h2>
-  <div class="row">
-    <label>Mode <select id="mode">
-      <option value="morse">Morse (ITU)</option>
-      <option value="tap">Tap code</option>
-      <option value="light">Light rhythm (IALA)</option>
-      <option value="uart">Optical serial 8N1</option>
-      <option value="manchester">Manchester</option>
-    </select></label>
-    <label class="m-morse">WPM <input id="wpm" type="number" min="1" max="40" value="8"></label>
-    <label class="m-tap hid">Unit ms <input id="tap_ms" type="number" min="20" value="200"></label>
-    <label class="m-uart m-manchester hid">Bit ms <input id="bit_ms" type="number" min="2" value="100"></label>
-  </div>
-  <div class="m-morse row"><label><input type="checkbox" id="ics_proc"> Flashing-light procedure: <code>AA AA AA DE &lt;callsign&gt; &lt;BT&gt; … &lt;AR&gt;</code></label></div>
-  <div class="row m-morse">
-    <span class="mu">Insert prosign:</span>
-    <button onclick="ins('<AR>')" title="End of message">AR</button>
-    <button onclick="ins('<BT>')" title="Break / new paragraph">BT</button>
-    <button onclick="ins('<KN>')" title="Go ahead, named station only">KN</button>
-    <button onclick="ins('<SK>')" title="End of work">SK</button>
-    <button onclick="ins('<AS>')" title="Wait">AS</button>
-  </div>
-
-  <div class="m-light hid box">
+  <div class="pnl" style="order:4">
+    <div class="ph"><i>MD</i>Transmission</div>
     <div class="row">
-      <label>Rhythm <select id="lk">
-        <option value="F">F fixed</option><option value="Fl" selected>Fl flashing</option>
-        <option value="LFl">LFl long-flashing</option><option value="Q">Q quick</option>
-        <option value="VQ">VQ very quick</option><option value="UQ">UQ ultra quick</option>
-        <option value="Iso">Iso isophase</option><option value="Oc">Oc occulting</option>
-        <option value="Mo">Mo Morse letter</option>
+      <label>Mode <select id="mode">
+        <option value="morse">Morse (ITU)</option>
+        <option value="tap">Tap code</option>
+        <option value="light">Light rhythm (IALA)</option>
+        <option value="uart">Optical serial 8N1</option>
+        <option value="manchester">Manchester</option>
       </select></label>
-      <label>Group <input id="ln" type="number" min="0" max="12" value="1"></label>
-      <label>Period s <input id="lp" type="number" min="0" step="0.5" value="5"></label>
-      <label>Letter <input id="ll" maxlength="1" size="2" value="U"></label>
-      <label><input type="checkbox" id="lfl"> +LFl</label>
+      <label class="m-morse">WPM <input id="wpm" type="number" min="1" max="40" value="8"></label>
+      <label class="m-tap hid">Unit ms <input id="tap_ms" type="number" min="20" value="200"></label>
+      <label class="m-uart m-manchester hid">Bit ms <input id="bit_ms" type="number" min="2" value="100"></label>
     </div>
-    <div class="row" id="lpre"></div>
+    <div class="m-morse row"><label><input type="checkbox" id="ics_proc"> Flashing-light procedure: <code>AA AA AA DE &lt;callsign&gt; &lt;BT&gt; … &lt;AR&gt;</code></label></div>
+    <div class="row m-morse">
+      <span class="mu">Insert prosign:</span>
+      <button onclick="ins('<AR>')" title="End of message">AR</button>
+      <button onclick="ins('<BT>')" title="Break / new paragraph">BT</button>
+      <button onclick="ins('<KN>')" title="Go ahead, named station only">KN</button>
+      <button onclick="ins('<SK>')" title="End of work">SK</button>
+      <button onclick="ins('<AS>')" title="Wait">AS</button>
+    </div>
+    <div class="m-light hid box">
+      <div class="row" style="margin:0">
+        <label>Rhythm <select id="lk">
+          <option value="F">F fixed</option><option value="Fl" selected>Fl flashing</option>
+          <option value="LFl">LFl long-flashing</option><option value="Q">Q quick</option>
+          <option value="VQ">VQ very quick</option><option value="UQ">UQ ultra quick</option>
+          <option value="Iso">Iso isophase</option><option value="Oc">Oc occulting</option>
+          <option value="Mo">Mo Morse letter</option>
+        </select></label>
+        <label>Group <input id="ln" type="number" min="0" max="12" value="1"></label>
+        <label>Period s <input id="lp" type="number" min="0" step="0.5" value="5"></label>
+        <label>Letter <input id="ll" maxlength="1" size="2" value="U"></label>
+        <label><input type="checkbox" id="lfl"> +LFl</label>
+      </div>
+      <div class="row" id="lpre"></div>
+    </div>
   </div>
 
-  <h2 class="m-text">Encryption</h2>
-  <div class="m-text">
-    <div class="row">
+  <div class="pnl m-text" style="order:5">
+    <div class="ph"><i>EN</i>Encryption</div>
+    <div class="row" style="margin:0">
       <label>Cipher <select id="ci">
         <option value="none">None (plain)</option>
         <option value="otp">One-time pad (secure)</option>
@@ -136,75 +242,133 @@ input[type=number]{width:90px}
       <label>Key <input id="key" autocomplete="off" placeholder="key / pad / shift"></label>
       <label><input type="checkbox" id="grp" checked> 5-letter groups</label>
     </div>
-    <div class="mu" id="cinote"></div>
+    <div class="mu row" id="cinote"></div>
   </div>
 
-  <h2>Repetition</h2>
-  <div class="row">
-    <label>Send <input id="rep" type="number" min="1" value="1"> times</label>
-    <span class="mu">when not repeating until stopped</span>
+  <div class="pnl" style="order:6">
+    <div class="ph"><i>RP</i>Repetition</div>
+    <div class="row" style="margin:0">
+      <label>Send <input id="rep" type="number" min="1" value="1"> times</label>
+      <span class="mu">when not repeating until stopped</span>
+    </div>
+    <div class="row">
+      <label>Pause between repeats <input id="gap" type="number" min="0" value="5"> s</label>
+      <label><input type="checkbox" id="persist"> Resume after power loss</label>
+    </div>
   </div>
-  <div class="row">
-    <label>Pause between repeats <input id="gap" type="number" min="0" value="5"> s</label>
-    <label><input type="checkbox" id="persist"> Resume after power loss</label>
+ </div>
+
+ <div class="col">
+  <div class="pnl" style="order:2">
+    <div class="ph"><i>ST</i>Telemetry</div>
+    <div class="tele">
+      <div id="lamp2" title="Output"></div>
+      <div class="rds">
+        <div class="rd"><span class="lb">State</span><b id="t_st">—</b></div>
+        <div class="rd"><span class="lb">Mode</span><b id="t_md">—</b></div>
+        <div class="rd"><span class="lb">Pass</span><b id="t_ps">—</b></div>
+        <div class="rd"><span class="lb">Unit</span><b id="t_un">—</b></div>
+        <div class="rd"><span class="lb">Switch/h</span><b id="t_rt">—</b></div>
+        <div class="rd"><span class="lb">Heap</span><b id="t_hp">—</b></div>
+      </div>
+    </div>
+    <div class="bar"><i id="t_bar"></i></div>
+    <div id="air"></div>
+    <div class="mu" id="prog"></div>
+    <div class="wn" id="wear"></div>
   </div>
 
-  <h2>Ship signals (ICS)</h2>
-  <div class="row">
-    <button onclick="quick('NC',5)" title="I am in distress and require immediate assistance">NC distress</button>
-    <span class="mu">Single-letter signals: tap a letter to see its meaning, then send it.</span>
+  <div class="pnl red" style="order:3">
+    <div class="ph"><i>SOS</i>Distress</div>
+    <div class="row" style="margin:0">
+      <button class="stop big" onclick="sos()">SOS</button>
+      <button class="stop big" onclick="quick('NC',5)" title="I am in distress and require immediate assistance">NC</button>
+      <span class="mu sp">SOS in Morse, or ICS "NC": I am in distress. Both repeat until you press STOP.</span>
+    </div>
   </div>
-  <div class="grid" id="ics"></div>
-  <div class="row" id="icsinfo"></div>
 
-  <h2>Manual keying</h2>
-  <div class="row">
-    <button id="keypad" aria-label="Manual key: output is on while pressed"></button>
-    <span class="mu">Press and hold the pad: the output is on while it is pressed.
-      Tap it to send Morse by hand. For safety, the output turns itself off after 10 s
-      if the phone loses the connection.</span>
+  <div class="pnl" style="order:8">
+    <div class="ph"><i>KY</i>Manual key</div>
+    <div class="kp">
+      <button id="keypad" aria-label="Manual key: output is on while pressed"></button>
+      <span class="mu">Press and hold: the output is on while pressed. Tap it to send Morse by hand.
+        For safety, the output turns itself off after 10 s if the phone loses the connection.</span>
+    </div>
   </div>
+  <div class="pnl" style="order:9">
+    <div class="ph"><i>SYS</i>System · ESP8266EX</div>
+    <div class="rds sy">
+      <div class="rd"><span class="lb">CPU</span><b id="y_cpu">—</b></div>
+      <div class="rd"><span class="lb">Uptime</span><b id="y_up">—</b></div>
+      <div class="rd"><span class="lb">RAM free</span><b id="y_ram">—</b></div>
+      <div class="rd"><span class="lb">Code store</span><b id="y_lfs">—</b><i class="mb"><i id="y_lfsb"></i></i></div>
+      <div class="rd"><span class="lb">Storage</span><b id="y_fs">—</b><i class="mb"><i id="y_fsb"></i></i></div>
+      <div class="rd"><span class="lb">Flash</span><b id="y_fl">—</b></div>
+      <div class="rd"><span class="lb">Wi-Fi</span><b id="y_wf">—</b></div>
+      <div class="rd"><span class="lb">Relay cycles</span><b id="y_sw">—</b></div>
+      <div class="rd"><span class="lb">Last reset</span><b id="y_rs">—</b></div>
+      <div class="rd"><span class="lb">Chip ID</span><b id="y_id">—</b></div>
+      <div class="rd"><span class="lb">NodeMCU</span><b id="y_fw">—</b></div>
+    </div>
+  </div>
+ </div>
+
+ <div class="col c3">
+  <div class="pnl" style="order:7">
+    <div class="ph"><i>ICS</i>Ship signals</div>
+    <input id="icsq" type="search" placeholder="Search: fire, pilot, tug, medical…" autocomplete="off">
+    <p class="mu" style="margin:8px 0">International Code of Signals. Tap a letter to send it; it repeats until you press STOP.</p>
+    <div class="ics" id="ics"></div>
+  </div>
+ </div>
 </section>
 
-<section id="cr" class="hid">
-  <h2>One-time pad generator</h2>
-  <p class="mu">Print two copies: one per station. Use each pad once, in order, then destroy it.
-  A pad that is reused, or not truly random, can be broken. Generated by your browser with crypto.getRandomValues; it is never sent to the device.</p>
-  <div class="row np"><label>Groups <input id="pg" type="number" value="60" min="5"></label>
-    <button onclick="genPad()">Generate</button><button onclick="print()">Print</button></div>
-  <div class="box out" id="pad"></div>
-
-  <h2>Decrypt received text</h2>
-  <div class="row">
-    <select id="dci"><option value="otp">One-time pad</option><option value="vig">Vigenère</option>
-      <option value="cae">Caesar</option><option value="atb">Atbash</option></select>
-    <input id="dkey" placeholder="key / pad / shift" autocomplete="off">
+<section id="cr" class="hid duo">
+  <div class="pnl">
+    <div class="ph"><i>OTP</i>One-time pad generator</div>
+    <p class="mu" style="margin:0">Print two copies: one per station. Use each pad once, in order, then destroy it.
+    A pad that is reused, or not truly random, can be broken. Generated by your browser with crypto.getRandomValues; it is never sent to the device.</p>
+    <div class="row np"><label>Groups <input id="pg" type="number" value="60" min="5"></label>
+      <button onclick="genPad()">Generate</button><button onclick="print()">Print</button></div>
+    <div class="box out" id="pad"></div>
   </div>
-  <textarea id="din" placeholder="Received cipher text"></textarea>
-  <div class="row"><button onclick="decrypt()">Decrypt</button></div>
-  <div class="box out" id="dout"></div>
+  <div class="pnl np">
+    <div class="ph"><i>DEC</i>Decrypt received text</div>
+    <div class="row" style="margin:0 0 10px">
+      <select id="dci"><option value="otp">One-time pad</option><option value="vig">Vigenère</option>
+        <option value="cae">Caesar</option><option value="atb">Atbash</option></select>
+      <input id="dkey" placeholder="key / pad / shift" autocomplete="off">
+    </div>
+    <textarea id="din" placeholder="Received cipher text"></textarea>
+    <div class="row"><button class="pri" onclick="decrypt()">DECRYPT</button></div>
+    <div class="box out" id="dout"></div>
+  </div>
 </section>
 
 <section id="se" class="hid">
-  <h2>Network</h2>
-  <div class="box">
-    <div class="row"><label>SSID <input id="s_ssid" maxlength="32" placeholder="ORION-XXXX"></label>
+ <div class="duo">
+  <div class="pnl">
+    <div class="ph"><i>NET</i>Network</div>
+    <div class="row" style="margin:0"><label>SSID <input id="s_ssid" maxlength="32" placeholder="ORION-XXXX"></label>
       <label>Channel <input id="s_ch" type="number" min="1" max="13"></label></div>
     <div class="row"><label><input type="checkbox" id="s_open"> Open network (no password)</label></div>
     <div class="row"><label>New Wi-Fi password <input id="s_wp" type="password" minlength="8" maxlength="63" placeholder="8–63 chars, blank = keep"></label></div>
     <p class="mu">Network changes restart the access point. Reconnect afterwards.</p>
   </div>
-  <h2>Web login</h2>
-  <div class="box">
-    <div class="row"><label>New login password <input id="s_up" type="password" placeholder="blank = keep"></label>
+  <div class="pnl">
+    <div class="ph"><i>AUTH</i>Web login</div>
+    <div class="row" style="margin:0"><label>New login password <input id="s_up" type="password" placeholder="blank = keep"></label>
       <label><input type="checkbox" id="s_uc"> Remove login</label></div>
     <p class="mu">User name is <b>orion</b>. On an open network the login travels unencrypted, so set a Wi-Fi password too.</p>
   </div>
-  <h2>Station</h2>
-  <div class="box"><div class="row"><label>Call sign <input id="s_cs" maxlength="16"></label></div></div>
-  <h2>Output</h2>
-  <div class="box">
-    <div class="row">
+  <div class="pnl">
+    <div class="ph"><i>STN</i>Station</div>
+    <div class="row" style="margin:0"><label>Call sign <input id="s_cs" maxlength="16"></label></div>
+    <p class="mu">Used by the flashing-light procedure: <code>DE &lt;callsign&gt;</code>.</p>
+  </div>
+  <div class="pnl">
+    <div class="ph"><i>OUT</i>Output</div>
+    <div class="row" style="margin:0">
       <span class="mu">Output on GPIO0.</span>
       <label><input type="checkbox" id="s_al"> Active low (output on when GPIO0 is LOW)</label>
     </div>
@@ -212,14 +376,16 @@ input[type=number]{width:90px}
     <div class="row"><label>Shortest segment ms <input id="s_mu" type="number" min="10" max="1000"></label>
       <span class="mu">Mechanical relays: 40 ms or more. MOSFET/SSR: 10 ms.</span></div>
   </div>
-  <div class="row"><button class="pri" onclick="saveCfg()">Save settings</button><span class="sp"></span>
-    <button class="stop" onclick="factory()">Factory reset</button></div>
+ </div>
+  <div class="row" style="margin-top:12px"><button class="pri" onclick="saveCfg()">SAVE SETTINGS</button><span class="sp"></span>
+    <button class="stop" onclick="factory()">FACTORY RESET</button></div>
 </section>
+<footer>ORION <span id="fver"></span> · OPEN SOURCE · MIT</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 let CFG={};
-const ICS={A:"I have a diver down; keep well clear at slow speed",B:"I am taking in, discharging or carrying dangerous goods",C:"Affirmative",D:"Keep clear of me; I am manoeuvring with difficulty",E:"I am altering my course to starboard",F:"I am disabled; communicate with me",G:"I require a pilot",H:"I have a pilot on board",I:"I am altering my course to port",J:"I am on fire and have dangerous cargo on board: keep well clear of me",K:"I wish to communicate with you",L:"You should stop your vessel instantly",M:"My vessel is stopped and making no way through the water",N:"Negative",O:"Man overboard",P:"At sea: my nets have come fast upon an obstruction / In harbour: all persons report on board",Q:"My vessel is healthy and I request free pratique",S:"I am operating astern propulsion",T:"Keep clear of me; I am engaged in pair trawling",U:"You are running into danger",V:"I require assistance",W:"I require medical assistance",X:"Stop carrying out your intentions and watch for my signals",Y:"I am dragging my anchor",Z:"I require a tug"};
+const ICS={A:"I have a diver down; keep well clear at slow speed",B:"I am taking in, discharging or carrying dangerous goods",C:"Affirmative",D:"Keep clear of me; I am manoeuvring with difficulty",E:"I am altering my course to starboard",F:"I am disabled; communicate with me",G:"I require a pilot",H:"I have a pilot on board",I:"I am altering my course to port",J:"I am on fire and have dangerous cargo on board: keep well clear of me",K:"I wish to communicate with you",L:"You should stop your vessel instantly",M:"My vessel is stopped and making no way through the water",N:"Negative",O:"Man overboard",P:"At sea: my nets have come fast upon an obstruction / In harbour: all persons report on board",Q:"My vessel is healthy and I request free pratique",R:"Received: I have received your last signal (procedure signal)",S:"I am operating astern propulsion",T:"Keep clear of me; I am engaged in pair trawling",U:"You are running into danger",V:"I require assistance",W:"I require medical assistance",X:"Stop carrying out your intentions and watch for my signals",Y:"I am dragging my anchor",Z:"I require a tug"};
 const LP=[["North cardinal","Q",0,0],["East cardinal","Q",3,10],["South cardinal","Q",6,15,1],["West cardinal","Q",9,15],["Isolated danger","Fl",2,5],["Safe water","Iso",1,4],["Safe water Mo(A)","Mo",1,6,0,"A"],["Lighthouse Fl(3) 15s","Fl",3,15]];
 function say(t,c){$('msg').innerHTML=t?`<div class="box ${c||''}">${t}</div>`:''}
 async function api(p,b){
@@ -230,7 +396,7 @@ async function api(p,b){
 }
 // --- tabs
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('sel',x===b));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('sel',x.dataset.t===b.dataset.t));
   ['tx','cr','se'].forEach(s=>$(s).classList.toggle('hid',s!==b.dataset.t));
   if(b.dataset.t==='se')loadCfg();
 });
@@ -289,16 +455,12 @@ async function send(j){
 function quick(t,gap){send({mode:'morse',text:t,wpm:+$('wpm').value,repeat:0,gap:gap,persist:false})}
 function sos(){if(confirm('Send SOS distress continuously until stopped?\nA false distress signal is illegal and can send rescuers out.'))quick('<SOS>',3)}
 async function stopTx(){try{await api('/api/stop',{});say('Stopped.')}catch(e){say(e.message,'wn')}}
-// --- ICS grid and light presets
-for(const k in ICS){const b=document.createElement('button');b.textContent=k;b.title=ICS[k];
-  b.onclick=()=>{
-    document.querySelectorAll('#ics button').forEach(x=>x.classList.toggle('sel',x===b));
-    $('icsinfo').innerHTML='';
-    const t=document.createElement('span');t.innerHTML=`<b>${k}</b>: ${ICS[k]} `;
-    const go=document.createElement('button');go.className='pri';go.textContent=`Send ${k} until stopped`;go.onclick=()=>quick(k,3);
-    $('icsinfo').append(t,go);
-  };
-  $('ics').appendChild(b)}
+// --- ICS signal list and light presets
+for(const k in ICS){const r=document.createElement('div'),go=document.createElement('button'),t=document.createElement('span');
+  r.className='sig';r.dataset.q=(k+' '+ICS[k]).toLowerCase();go.textContent=k;go.title=`Send ${k} until stopped`;go.onclick=()=>quick(k,3);
+  t.textContent=ICS[k];r.append(go,t);$('ics').appendChild(r)}
+$('icsq').oninput=()=>{const q=$('icsq').value.trim().toLowerCase();
+  document.querySelectorAll('.sig').forEach(r=>r.classList.toggle('hid',!!q&&!(q.length===1?r.dataset.q[0]===q:r.dataset.q.includes(q))))};
 LP.forEach(([n,k,g,p,l,ch])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{
   $('lk').value=k;$('ln').value=g;$('lp').value=p;$('lfl').checked=!!l;if(ch)$('ll').value=ch;$('loop').checked=true;$('gap').value=0;preview()};$('lpre').appendChild(b)});
 // --- manual key: every press and release is queued and sent in order, so
@@ -318,17 +480,26 @@ function wearTime(h){return h<48?Math.round(h)+' hours':Math.round(h/24)+' days'
 async function poll(){
   try{
     const s=await api('/api/status');
-    $('ver').textContent=s.version||'';
-    $('st').textContent=s.state.toUpperCase()+(s.mode&&s.state!=='idle'?' · '+s.mode:'');
-    $('st').classList.toggle('on',s.state!=='idle');
-    $('lamp').classList.toggle('lit',!!s.out);
-    $('prog').textContent=s.state==='idle'?`Free heap ${s.heap} B`:
-      `Pass ${s.rep+1}${s.reps?'/'+s.reps:' (continuous)'} · ${Math.round(100*(s.pos-1)/Math.max(1,s.len))}% · unit ${s.unit} ms${s.persist?' · resumes after power loss':''} · heap ${s.heap} B`;
-    const loop=s.state!=='idle'&&s.reps===0;
+    const busy=s.state!=='idle';
+    $('ver').textContent=$('fver').textContent=s.version||'';
+    $('st').textContent=s.state.toUpperCase();
+    $('st').className='pill'+(busy?' on':'');
+    $('lamp').classList.toggle('lit',!!s.out);$('brand').classList.toggle('tx',!!s.out);$('lamp2').classList.toggle('lit',!!s.out);
+    $('t_st').textContent=s.state.toUpperCase();
+    $('t_md').textContent=busy&&s.mode?s.mode.toUpperCase():'—';
+    $('t_ps').textContent=busy?`${s.rep+1}/${s.reps||'∞'}`:'—';
+    $('t_un').textContent=busy?s.unit+' ms':'—';
+    $('t_rt').textContent=s.rate?s.rate.toLocaleString():'—';
+    $('t_hp').textContent=(s.heap/1024).toFixed(1)+' KB';
+    $('t_bar').style.width=busy?Math.round(100*(s.pos-1)/Math.max(1,s.len))+'%':'0';
+    $('air').textContent=busy?'ON AIR ▸ '+(s.text||s.mode):'';
+    $('prog').textContent=busy&&s.persist?'Resumes after power loss.':'';
+    const loop=busy&&s.reps===0;
     $('wear').textContent=s.rate&&loop?`About ${s.rate.toLocaleString()} switches per hour. A mechanical relay is rated for roughly 100,000 switches at full load: about ${wearTime(100000/s.rate)} at this rate. A MOSFET or solid-state output does not wear.`:'';
-  }catch(e){$('st').textContent='OFFLINE';$('st').classList.remove('on')}
+  }catch(e){$('st').textContent=$('t_st').textContent='OFFLINE';$('st').className='pill off'}
   setTimeout(poll,1000);
 }
+setInterval(()=>$('utc').textContent=new Date().toISOString().slice(11,19),1000);
 // --- crypto tools
 function genPad(){
   const n=Math.max(5,+$('pg').value),a=new Uint8Array(n*5*2),out=[];
@@ -345,7 +516,7 @@ function decrypt(){
 // --- settings
 async function loadCfg(){
   try{CFG=await api('/api/config')}catch(e){return say(e.message,'wn')}
-  $('ssid').textContent=CFG.ssid+(CFG.open?' · OPEN':' · WPA2');
+  $('ssid').textContent=$('ssid').title=CFG.ssid+(CFG.open?' · OPEN':' · WPA2');
   $('s_ssid').value=CFG.ssid_set;$('s_ch').value=CFG.channel;$('s_open').checked=CFG.open;
   $('s_cs').value=CFG.callsign;
   $('s_al').checked=CFG.active_low;$('s_led').checked=CFG.led_mirror;$('s_mu').value=CFG.min_unit;$('s_wp').value='';$('s_up').value='';$('s_uc').checked=false;
@@ -367,7 +538,35 @@ async function factory(){
   if(!confirm('Erase all settings, including passwords? The network becomes open again.'))return;
   try{await api('/api/factory',{});say('Reset. Reconnect to the open ORION network in about 10 s.')}catch(e){say(e.message,'wn')}
 }
-loadCfg();poll();preview();
+// --- title: letters decode into place, ORION initials first, then a slow glow sweep
+(()=>{const h=$('brand'),A='ABCDEFGHIJKLMNOPQRSTUVWXYZ',sp=[];let k=0;
+  h.textContent='';
+  for(const c of 'Optical Relay for Information and Operational Navigation'){const e=document.createElement('span');e.textContent=c;
+    if(c===' ')e.className='s';else if(A.includes(c)){e.className='k';e.style.animationDelay=(k*.18)+'s';e.d=k++*120}else e.d=420+sp.length*16;
+    h.append(e);if(c!==' ')sp.push(e)}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const t0=Date.now(),ch=sp.map(e=>e.textContent);
+  (function f(){const t=Date.now()-t0;let n=0;sp.forEach((e,i)=>{if(t<e.d){e.textContent=A[Math.random()*26|0];n++}else e.textContent=ch[i]});
+    if(n)setTimeout(f,40);else h.classList.add('live')})();
+})();
+// --- chip facts, every 5 s
+const KB=b=>(b/1024).toFixed(b<10240?1:0);
+function upt(t){const d=t/86400|0,p=n=>String(n).padStart(2,'0');return(d?d+'d ':'')+p(t/3600%24|0)+':'+p(t/60%60|0)+':'+p(t%60)}
+async function sys(){
+  try{const y=await api('/api/sys'),set=(i,v)=>$(i).textContent=v,h=y.hw,l=y.lfs,v=y.sw,f=y.fs;
+    set('y_cpu',y.cpu+' MHz');set('y_up',upt(y.up));set('y_ram',KB(y.heap)+' KB');
+    set('y_lfs',KB(l.lfs_used)+'/'+KB(l.lfs_size)+' KB');$('y_lfsb').style.width=100*l.lfs_used/l.lfs_size+'%';
+    set('y_fs',KB(f[1])+'/'+KB(f[2])+' KB');$('y_fsb').style.width=100*f[1]/f[2]+'%';
+    set('y_fl',(h.flash_size/1024)+' MB · '+h.flash_speed/1e6+' MHz');
+    set('y_wf',y.clients+(y.clients===1?' client':' clients')+' · ch '+y.ch);
+    set('y_sw',y.switches.toLocaleString());
+    set('y_rs',['power-on','hw watchdog','exception','sw watchdog','sw restart','deep-sleep wake','external reset'][y.boot[1]]||'code '+y.boot[1]);
+    set('y_id',h.chip_id.toString(16).toUpperCase().padStart(6,'0'));
+    set('y_fw',`${v.node_version_major}.${v.node_version_minor}.${v.node_version_revision} ${v.git_commit_id.slice(0,7)}`);
+  }catch(e){}
+  setTimeout(sys,5000);
+}
+loadCfg();poll();preview();sys();
 </script>
 </body>
 </html>

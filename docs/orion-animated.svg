@@ -1,0 +1,778 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="orion-title orion-desc">
+  <title id="orion-title">ORION setup and Morse signalling</title>
+  <desc id="orion-desc">Animated diagram showing an ESP-01S Relay v1.0 board powered by 5 V, creating the ORION-XXXX Wi-Fi network, a phone opening the ORION web page to type SEND FOOD and press TRANSMIT, and the relay and blue LED flashing SEND FOOD in Morse code in sync across a signal lamp, a string of LED bulbs, and a lighthouse while each light keeps its own power supply.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1622"/>
+      <stop offset="1" stop-color="#13283d"/>
+    </linearGradient>
+    <linearGradient id="beam-lamp" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity="0.65"/>
+      <stop offset="0.55" stop-color="#ffe08a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam-lh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff1b8" stop-opacity="0.72"/>
+      <stop offset="0.6" stop-color="#ffe08a" stop-opacity="0.24"/>
+      <stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff6b6b" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#ff4d4d" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ff4d4d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-blue" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#7cc4ff" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#4da3ff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#4da3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-amber" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff4c2" stop-opacity="0.95"/>
+      <stop offset="0.4" stop-color="#ffd25e" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#ffd25e" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="phone-screen-clip">
+      <rect x="66" y="192" width="188" height="328" rx="10"/>
+    </clipPath>
+    <clipPath id="lh-tower-clip">
+      <polygon points="1002,248 1038,248 1052,390 988,390"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    text { font-family: Helvetica, Arial, 'Liberation Sans', sans-serif; }
+    .mono { font-family: monospace; }
+
+    /* Master Morse clock for "SEND FOOD" (repeated): unit = 175 ms, loop = 30.0 s (max 2.86 flashes/s) */
+    .morse-sos {
+      animation: morse-sos 30s linear infinite;
+    }
+    @keyframes morse-sos {
+      0%, 28.78% { opacity: 0; }
+      28.83%, 29.37% { opacity: 1; } 29.42% { opacity: 0; }
+      29.95% { opacity: 0; } 30.00%, 30.53% { opacity: 1; } 30.58% { opacity: 0; }
+      31.12% { opacity: 0; } 31.17%, 31.70% { opacity: 1; } 31.75% { opacity: 0; }
+      33.45% { opacity: 0; } 33.50%, 34.03% { opacity: 1; } 34.08% { opacity: 0; }
+      35.78% { opacity: 0; } 35.83%, 37.53% { opacity: 1; } 37.58% { opacity: 0; }
+      38.12% { opacity: 0; } 38.17%, 38.70% { opacity: 1; } 38.75% { opacity: 0; }
+      40.45% { opacity: 0; } 40.50%, 42.20% { opacity: 1; } 42.25% { opacity: 0; }
+      42.78% { opacity: 0; } 42.83%, 43.37% { opacity: 1; } 43.42% { opacity: 0; }
+      43.95% { opacity: 0; } 44.00%, 44.53% { opacity: 1; } 44.58% { opacity: 0; }
+      48.62% { opacity: 0; } 48.67%, 49.20% { opacity: 1; } 49.25% { opacity: 0; }
+      49.78% { opacity: 0; } 49.83%, 50.37% { opacity: 1; } 50.42% { opacity: 0; }
+      50.95% { opacity: 0; } 51.00%, 52.70% { opacity: 1; } 52.75% { opacity: 0; }
+      53.28% { opacity: 0; } 53.33%, 53.87% { opacity: 1; } 53.92% { opacity: 0; }
+      55.62% { opacity: 0; } 55.67%, 57.37% { opacity: 1; } 57.42% { opacity: 0; }
+      57.95% { opacity: 0; } 58.00%, 59.70% { opacity: 1; } 59.75% { opacity: 0; }
+      60.28% { opacity: 0; } 60.33%, 62.03% { opacity: 1; } 62.08% { opacity: 0; }
+      63.78% { opacity: 0; } 63.83%, 65.53% { opacity: 1; } 65.58% { opacity: 0; }
+      66.12% { opacity: 0; } 66.17%, 67.87% { opacity: 1; } 67.92% { opacity: 0; }
+      68.45% { opacity: 0; } 68.50%, 70.20% { opacity: 1; } 70.25% { opacity: 0; }
+      71.95% { opacity: 0; } 72.00%, 73.70% { opacity: 1; } 73.75% { opacity: 0; }
+      74.28% { opacity: 0; } 74.33%, 74.87% { opacity: 1; } 74.92% { opacity: 0; }
+      75.45% { opacity: 0; } 75.50%, 76.03% { opacity: 1; } 76.08% { opacity: 0; }
+      80.12% { opacity: 0; } 80.17%, 80.70% { opacity: 1; } 80.75% { opacity: 0; }
+      81.28% { opacity: 0; } 81.33%, 81.87% { opacity: 1; } 81.92% { opacity: 0; }
+      82.45% { opacity: 0; } 82.50%, 83.03% { opacity: 1; } 83.08% { opacity: 0; }
+      84.78% { opacity: 0; } 84.83%, 85.37% { opacity: 1; } 85.42% { opacity: 0; }
+      87.12% { opacity: 0; } 87.17%, 88.87% { opacity: 1; } 88.92% { opacity: 0; }
+      89.45% { opacity: 0; } 89.50%, 90.03% { opacity: 1; } 90.08% { opacity: 0; }
+      91.78% { opacity: 0; } 91.83%, 93.53% { opacity: 1; } 93.58% { opacity: 0; }
+      94.12% { opacity: 0; } 94.17%, 94.70% { opacity: 1; } 94.75% { opacity: 0; }
+      95.28% { opacity: 0; } 95.33%, 95.87% { opacity: 1; } 95.92% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    /* Phase 1: 5V plug connection and red power LED */
+    .plug-5v { animation: plug-5v 30s ease-in-out infinite; }
+    @keyframes plug-5v {
+      0%, 0.8% { transform: translateY(18px); }
+      3.33%, 96.67% { transform: translateY(0px); }
+      99.0%, 100% { transform: translateY(18px); }
+    }
+
+    .pwr-led-on { animation: pwr-led-on 30s linear infinite; }
+    @keyframes pwr-led-on {
+      0%, 3.1% { opacity: 0; }
+      3.6%, 96.0% { opacity: 1; }
+      97.3%, 100% { opacity: 0; }
+    }
+
+    /* Phase 2: Wi-Fi waves from ESP-01S antenna */
+    .wifi-wave-1 { animation: wifi-w1 30s linear infinite; }
+    .wifi-wave-2 { animation: wifi-w2 30s linear infinite; }
+    .wifi-wave-3 { animation: wifi-w3 30s linear infinite; }
+    @keyframes wifi-w1 {
+      0%, 6.5% { opacity: 0; }
+      7.0%, 9.2% { opacity: 1; } 9.6% { opacity: 0.25; }
+      10.0%, 12.2% { opacity: 1; } 12.6% { opacity: 0.25; }
+      13.0%, 14.8% { opacity: 1; } 15.4%, 100% { opacity: 0; }
+    }
+    @keyframes wifi-w2 {
+      0%, 7.0% { opacity: 0; }
+      7.5%, 9.4% { opacity: 1; } 9.8% { opacity: 0.2; }
+      10.5%, 12.4% { opacity: 1; } 12.8% { opacity: 0.2; }
+      13.5%, 15.0% { opacity: 1; } 15.4%, 100% { opacity: 0; }
+    }
+    @keyframes wifi-w3 {
+      0%, 7.5% { opacity: 0; }
+      8.0%, 9.6% { opacity: 1; } 10.0% { opacity: 0.15; }
+      11.0%, 12.6% { opacity: 1; } 13.0% { opacity: 0.15; }
+      14.0%, 15.2% { opacity: 1; } 15.4%, 100% { opacity: 0; }
+    }
+
+    /* Phone screens: Wi-Fi join screen vs ORION web UI */
+    .screen-wifi { animation: screen-wifi 30s linear infinite; }
+    @keyframes screen-wifi {
+      0%, 15.0% { opacity: 1; }
+      15.8%, 96.8% { opacity: 0; }
+      98.0%, 100% { opacity: 1; }
+    }
+    .wifi-st-wait { animation: wifi-st-wait 30s linear infinite; }
+    @keyframes wifi-st-wait {
+      0%, 6.8% { opacity: 1; }
+      7.4%, 97.2% { opacity: 0; }
+      98.0%, 100% { opacity: 1; }
+    }
+    .wifi-st-join { animation: wifi-st-join 30s linear infinite; }
+    @keyframes wifi-st-join {
+      0%, 7.0% { opacity: 0; }
+      7.4%, 11.4% { opacity: 1; }
+      12.0%, 100% { opacity: 0; }
+    }
+    .wifi-st-conn { animation: wifi-st-conn 30s linear infinite; }
+    @keyframes wifi-st-conn {
+      0%, 11.6% { opacity: 0; }
+      12.0%, 15.6% { opacity: 1; }
+      16.0%, 100% { opacity: 0; }
+    }
+
+    .screen-orion { animation: screen-orion 30s linear infinite; }
+    @keyframes screen-orion {
+      0%, 15.0% { opacity: 0; }
+      15.8%, 96.8% { opacity: 1; }
+      98.0%, 100% { opacity: 0; }
+    }
+
+    /* Typing "SEND FOOD" in textarea */
+    .msg-placeholder { animation: msg-ph 30s linear infinite; }
+    @keyframes msg-ph {
+      0%, 16.5% { opacity: 1; }
+      16.6%, 96.8% { opacity: 0; }
+      98.0%, 100% { opacity: 1; }
+    }
+    .ch-1 { animation: ch1 30s linear infinite; }
+    .ch-2 { animation: ch2 30s linear infinite; }
+    .ch-3 { animation: ch3 30s linear infinite; }
+    .ch-4 { animation: ch4 30s linear infinite; }
+    .ch-5 { animation: ch5 30s linear infinite; }
+    .ch-6 { animation: ch6 30s linear infinite; }
+    .ch-7 { animation: ch7 30s linear infinite; }
+    .ch-8 { animation: ch8 30s linear infinite; }
+    @keyframes ch1 { 0%, 16.65% { opacity: 0; } 16.70%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch2 { 0%, 17.35% { opacity: 0; } 17.40%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch3 { 0%, 18.05% { opacity: 0; } 18.10%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch4 { 0%, 18.75% { opacity: 0; } 18.80%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch5 { 0%, 20.15% { opacity: 0; } 20.20%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch6 { 0%, 20.85% { opacity: 0; } 20.90%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch7 { 0%, 21.55% { opacity: 0; } 21.60%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+    @keyframes ch8 { 0%, 22.25% { opacity: 0; } 22.30%, 97.5% { opacity: 1; } 98.0%, 100% { opacity: 0; } }
+
+    .type-cursor { animation: type-cursor 30s linear infinite; }
+    @keyframes type-cursor {
+      0%, 15.8% { opacity: 0; transform: translateX(0px); }
+      16.0%, 16.69% { opacity: 1; transform: translateX(0px); }
+      16.70%, 17.39% { opacity: 1; transform: translateX(7.2px); }
+      17.40%, 18.09% { opacity: 1; transform: translateX(14.4px); }
+      18.10%, 18.79% { opacity: 1; transform: translateX(21.6px); }
+      18.80%, 19.49% { opacity: 1; transform: translateX(28.8px); }
+      19.50%, 20.19% { opacity: 1; transform: translateX(36.0px); }
+      20.20%, 20.89% { opacity: 1; transform: translateX(43.2px); }
+      20.90%, 21.59% { opacity: 1; transform: translateX(50.4px); }
+      21.60%, 22.29% { opacity: 1; transform: translateX(57.6px); }
+      22.30%, 24.4% { opacity: 1; transform: translateX(64.8px); }
+      24.8%, 100% { opacity: 0; transform: translateX(64.8px); }
+    }
+
+    /* Repeat checkbox and TRANSMIT press */
+    .repeat-checked { animation: repeat-checked 30s linear infinite; }
+    @keyframes repeat-checked {
+      0%, 22.6% { opacity: 0; }
+      23.0%, 97.2% { opacity: 1; }
+      97.8%, 100% { opacity: 0; }
+    }
+
+    .tx-btn-press { animation: tx-btn-press 30s ease-in-out infinite; }
+    @keyframes tx-btn-press {
+      0%, 24.2% { transform: scale(1); }
+      24.9% { transform: scale(0.93); }
+      25.9%, 100% { transform: scale(1); }
+    }
+    .tx-btn-ring { animation: tx-btn-ring 30s ease-out infinite; }
+    @keyframes tx-btn-ring {
+      0%, 24.5% { opacity: 0; transform: scale(0.96); }
+      25.1% { opacity: 0.9; transform: scale(1); }
+      26.5%, 100% { opacity: 0; transform: scale(1.06); }
+    }
+
+    .status-idle { animation: status-idle 30s linear infinite; }
+    @keyframes status-idle {
+      0%, 25.1% { opacity: 1; }
+      25.3%, 96.8% { opacity: 0; }
+      97.5%, 100% { opacity: 1; }
+    }
+    .status-tx { animation: status-tx 30s linear infinite; }
+    @keyframes status-tx {
+      0%, 25.1% { opacity: 0; }
+      25.3%, 96.8% { opacity: 1; }
+      97.5%, 100% { opacity: 0; }
+    }
+
+    /* Signal packet traveling phone -> board */
+    .tx-packet { animation: tx-packet 30s ease-in-out infinite; }
+    @keyframes tx-packet {
+      0%, 26.1% { opacity: 0; transform: translateX(0px); }
+      26.4% { opacity: 1; transform: translateX(8px); }
+      28.4% { opacity: 1; transform: translateX(138px); }
+      28.7%, 100% { opacity: 0; transform: translateX(148px); }
+    }
+
+    /* Three cross-fading light fixtures (all transitions inside dark 7-unit gaps) */
+    .light-1 { animation: light-1 30s ease-in-out infinite; }
+    @keyframes light-1 {
+      0%, 45.2% { opacity: 1; }
+      47.2%, 97.3% { opacity: 0; }
+      99.0%, 100% { opacity: 1; }
+    }
+    .light-2 { animation: light-2 30s ease-in-out infinite; }
+    @keyframes light-2 {
+      0%, 45.8% { opacity: 0; }
+      47.8%, 76.6% { opacity: 1; }
+      78.6%, 100% { opacity: 0; }
+    }
+    .light-3 { animation: light-3 30s ease-in-out infinite; }
+    @keyframes light-3 {
+      0%, 77.2% { opacity: 0; }
+      79.2%, 96.3% { opacity: 1; }
+      98.2%, 100% { opacity: 0; }
+    }
+
+    /* Steps bar highlights */
+    .step-1-on { animation: step1 30s linear infinite; }
+    @keyframes step1 {
+      0%, 6.4% { opacity: 1; }
+      7.0%, 97.3% { opacity: 0; }
+      98.3%, 100% { opacity: 1; }
+    }
+    .step-2-on { animation: step2 30s linear infinite; }
+    @keyframes step2 {
+      0%, 6.4% { opacity: 0; }
+      7.0%, 15.0% { opacity: 1; }
+      15.8%, 100% { opacity: 0; }
+    }
+    .step-3-on { animation: step3 30s linear infinite; }
+    @keyframes step3 {
+      0%, 15.0% { opacity: 0; }
+      15.8%, 28.4% { opacity: 1; }
+      29.0%, 100% { opacity: 0; }
+    }
+    .step-4-on { animation: step4 30s linear infinite; }
+    @keyframes step4 {
+      0%, 28.4% { opacity: 0; }
+      29.0%, 97.3% { opacity: 1; }
+      98.3%, 100% { opacity: 0; }
+    }
+
+    /* Reduced motion: pause on a clear active transmitting frame */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .plug-5v { transform: translateY(0px); }
+      .pwr-led-on, .screen-orion, .ch-1, .ch-2, .ch-3, .ch-4, .ch-5, .ch-6, .ch-7, .ch-8,
+      .repeat-checked, .status-tx, .morse-sos, .light-1, .step-4-on { opacity: 1 !important; }
+      .screen-wifi, .msg-placeholder, .type-cursor, .status-idle, .tx-packet, .tx-btn-ring,
+      .wifi-wave-1, .wifi-wave-2, .wifi-wave-3, .light-2, .light-3,
+      .step-1-on, .step-2-on, .step-3-on { opacity: 0 !important; }
+    }
+  </style>
+
+  <!-- Background -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <g>
+    <text x="54" y="76" font-size="52" font-weight="700" letter-spacing="8" fill="#ffffff">ORION</text>
+    <text x="54" y="108" font-size="18" fill="#9fb3c8">Type a message on your phone. The relay board flashes your light in Morse.</text>
+    <text x="54" y="132" font-size="12" fill="#6f879e">Modes: Morse (ITU) · ICS signals · Light rhythms (Fl(3) 10s) · Tap code · Ciphers</text>
+
+    <!-- ORION in Morse (amber) -->
+    <g fill="#f5b942">
+      <rect x="893" y="54" width="22" height="7" rx="3.5"/><rect x="921" y="54" width="22" height="7" rx="3.5"/><rect x="949" y="54" width="22" height="7" rx="3.5"/>
+      <rect x="989" y="54" width="7" height="7" rx="3.5"/><rect x="1002" y="54" width="22" height="7" rx="3.5"/><rect x="1030" y="54" width="7" height="7" rx="3.5"/>
+      <rect x="1055" y="54" width="7" height="7" rx="3.5"/><rect x="1068" y="54" width="7" height="7" rx="3.5"/>
+      <rect x="1093" y="54" width="22" height="7" rx="3.5"/><rect x="1121" y="54" width="22" height="7" rx="3.5"/><rect x="1149" y="54" width="22" height="7" rx="3.5"/>
+      <rect x="1189" y="54" width="22" height="7" rx="3.5"/><rect x="1217" y="54" width="7" height="7" rx="3.5"/>
+    </g>
+    <text x="1224" y="90" font-size="12" text-anchor="end" fill="#6f879e">Captive portal · 192.168.4.1 · No app needed</text>
+  </g>
+
+  <!-- COLUMN 1: Phone -->
+  <g id="phone">
+    <rect x="52" y="166" width="216" height="382" rx="28" fill="#1c2a38" stroke="#4a6580" stroke-width="3"/>
+    <rect x="137" y="177" width="46" height="5" rx="2.5" fill="#33475c"/>
+    <rect x="130" y="532" width="60" height="4" rx="2" fill="#4a6580"/>
+
+    <g clip-path="url(#phone-screen-clip)">
+      <!-- Screen A: Joining ORION-XXXX Wi-Fi -->
+      <g class="screen-wifi">
+        <rect x="66" y="192" width="188" height="328" fill="#0f1c29"/>
+        <text x="78" y="210" font-size="10" font-weight="700" fill="#9fb3c8">Wi-Fi</text>
+        <text x="240" y="210" font-size="9" text-anchor="end" fill="#6f879e">No app</text>
+        <line x1="66" y1="218" x2="254" y2="218" stroke="#1e3144" stroke-width="1"/>
+
+        <text x="78" y="242" font-size="11" fill="#9fb3c8">Choose a network</text>
+        <rect x="76" y="254" width="168" height="74" rx="6" fill="#16283a" stroke="#3c6288" stroke-width="1.5"/>
+        <text x="88" y="276" class="mono" font-size="13" font-weight="700" fill="#e6edf3">ORION-XXXX</text>
+        <text x="88" y="293" font-size="10" fill="#7f9886">Open network · device AP</text>
+
+        <g class="wifi-st-wait">
+          <text x="88" y="314" font-size="10" fill="#6f879e">Waiting for power...</text>
+        </g>
+        <g class="wifi-st-join">
+          <text x="88" y="314" font-size="10" font-weight="700" fill="#7fc3ff">Joining network...</text>
+        </g>
+        <g class="wifi-st-conn">
+          <text x="88" y="314" font-size="10" font-weight="700" fill="#5fd38a">Connected ✓</text>
+        </g>
+
+        <g class="wifi-st-conn">
+          <rect x="76" y="344" width="168" height="58" rx="6" fill="#121a14" stroke="#24332a"/>
+          <text x="88" y="365" font-size="10" fill="#9fb3c8">Captive portal opens:</text>
+          <text x="88" y="385" class="mono" font-size="12" font-weight="700" fill="#5fd38a">192.168.4.1</text>
+        </g>
+
+        <text x="160" y="478" font-size="10" text-anchor="middle" fill="#6f879e">Own Wi-Fi · No internet needed</text>
+      </g>
+
+      <!-- Screen B: Real www/index.html look -->
+      <g class="screen-orion">
+        <rect x="66" y="192" width="188" height="328" fill="#0b0f0c"/>
+        <!-- Sticky header -->
+        <rect x="66" y="192" width="188" height="34" fill="#121a14"/>
+        <line x1="66" y1="226" x2="254" y2="226" stroke="#24332a" stroke-width="1"/>
+        <text x="74" y="213" class="mono" font-size="11" font-weight="700" letter-spacing="1.5" fill="#5fd38a">ORION</text>
+        <!-- Header lamp dot -->
+        <circle cx="129" cy="209" r="4.5" fill="#222222" stroke="#24332a" stroke-width="1"/>
+        <circle cx="129" cy="209" r="4.5" fill="#e8b44a" class="morse-sos"/>
+        <!-- Header status pill -->
+        <g class="status-idle">
+          <rect x="139" y="200" width="54" height="17" rx="3" fill="#121a14" stroke="#24332a"/>
+          <text x="166" y="212" class="mono" font-size="8.5" text-anchor="middle" fill="#d6e5d9">IDLE</text>
+        </g>
+        <g class="status-tx">
+          <rect x="139" y="200" width="54" height="17" rx="3" fill="#5fd38a"/>
+          <text x="166" y="212" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#000000">TX·morse</text>
+        </g>
+        <!-- STOP button -->
+        <rect x="200" y="200" width="44" height="17" rx="3" fill="#ef5b5b"/>
+        <text x="222" y="212" class="mono" font-size="9" font-weight="700" text-anchor="middle" fill="#ffffff">STOP</text>
+
+        <!-- Nav tabs -->
+        <rect x="74" y="234" width="54" height="20" rx="3" fill="#1a2a1f" stroke="#5fd38a"/>
+        <text x="101" y="247" class="mono" font-size="9" text-anchor="middle" fill="#5fd38a">Transmit</text>
+        <rect x="132" y="234" width="54" height="20" rx="3" fill="#1a2a1f" stroke="#24332a"/>
+        <text x="159" y="247" class="mono" font-size="9" text-anchor="middle" fill="#d6e5d9">Crypto</text>
+        <rect x="190" y="234" width="54" height="20" rx="3" fill="#1a2a1f" stroke="#24332a"/>
+        <text x="217" y="247" class="mono" font-size="9" text-anchor="middle" fill="#d6e5d9">Settings</text>
+
+        <!-- Main .box -->
+        <rect x="74" y="262" width="172" height="160" rx="3" fill="#121a14" stroke="#24332a"/>
+        <!-- Textarea -->
+        <rect x="82" y="270" width="156" height="52" rx="3" fill="#0e1510" stroke="#24332a"/>
+        <text x="90" y="290" class="mono msg-placeholder" font-size="10.5" fill="#7f9886">Type your message</text>
+        <!-- Typed characters of "SEND FOOD" using inline tspans for exact monospace spacing -->
+        <text x="90" y="292" class="mono" font-size="12" font-weight="700" fill="#d6e5d9" xml:space="preserve"><tspan class="ch-1">S</tspan><tspan class="ch-2">E</tspan><tspan class="ch-3">N</tspan><tspan class="ch-4">D</tspan> <tspan class="ch-5">F</tspan><tspan class="ch-6">O</tspan><tspan class="ch-7">O</tspan><tspan class="ch-8">D</tspan></text>
+        <rect x="90" y="281" width="2" height="13" fill="#5fd38a" class="type-cursor"/>
+
+        <!-- Repeat until stopped checkbox -->
+        <rect x="82" y="332" width="13" height="13" rx="2" fill="#0e1510" stroke="#24332a"/>
+        <g class="repeat-checked">
+          <rect x="82" y="332" width="13" height="13" rx="2" fill="#5fd38a"/>
+          <path d="M84.5 338.5 l2.5 2.5 l5 -5" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <text x="101" y="342" class="mono" font-size="10" fill="#d6e5d9">Repeat until stopped</text>
+
+        <!-- TRANSMIT button centered at (160, 372) for clean scale animation -->
+        <g transform="translate(160, 372)">
+          <rect x="-78" y="-17" width="156" height="34" rx="3" fill="none" stroke="#5fd38a" stroke-width="2" class="tx-btn-ring"/>
+          <g class="tx-btn-press">
+            <rect x="-78" y="-17" width="156" height="34" rx="3" fill="#5fd38a"/>
+            <text x="0" y="5" class="mono" font-size="12.5" font-weight="700" text-anchor="middle" letter-spacing="1" fill="#000000">TRANSMIT</text>
+          </g>
+        </g>
+
+        <!-- Progress line -->
+        <text x="82" y="408" class="mono status-idle" font-size="8.5" fill="#7f9886">Free heap 35200 B</text>
+        <text x="82" y="408" class="mono status-tx" font-size="8.5" fill="#7f9886">Pass 1 (cont.) · unit 175 ms</text>
+
+        <!-- SOS distress quick button and modes -->
+        <rect x="74" y="430" width="76" height="20" rx="3" fill="#ef5b5b"/>
+        <text x="112" y="443" class="mono" font-size="8.5" font-weight="700" text-anchor="middle" fill="#ffffff">SOS distress</text>
+        <text x="156" y="443" class="mono" font-size="8.5" fill="#7f9886">Morse · 175ms</text>
+
+        <line x1="74" y1="462" x2="246" y2="462" stroke="#24332a" stroke-width="1"/>
+        <text x="74" y="476" class="mono" font-size="8" letter-spacing="1" fill="#7f9886">MORE OPTIONS</text>
+        <text x="74" y="492" class="mono" font-size="8.5" fill="#7f9886">Mode: Morse / ICS / Light / Tap</text>
+        <text x="74" y="507" class="mono" font-size="8.5" fill="#7f9886">Cipher: OTP · Vigenere · Caesar</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- COLUMN 2: Wi-Fi link & command packet -->
+  <g id="wifi-link">
+    <path d="M274 322 H 410" stroke="#4a6580" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <!-- Radiating Wi-Fi arcs -->
+    <g fill="none" stroke="#7fc3ff" stroke-width="4" stroke-linecap="round">
+      <path d="M362 296 a26 26 0 0 0 0 52" class="wifi-wave-1"/>
+      <path d="M348 284 a40 40 0 0 0 0 76" class="wifi-wave-2"/>
+      <path d="M334 272 a54 54 0 0 0 0 100" class="wifi-wave-3"/>
+    </g>
+
+    <!-- Command packet travelling phone -> board -->
+    <g class="tx-packet">
+      <circle cx="276" cy="322" r="10" fill="url(#glow-amber)"/>
+      <circle cx="276" cy="322" r="5" fill="#5fd38a" stroke="#fff4c2" stroke-width="1.5"/>
+    </g>
+
+    <text x="342" y="388" class="mono" font-size="13" text-anchor="middle" fill="#c9d6e2">ORION-XXXX</text>
+    <text x="342" y="406" font-size="11.5" text-anchor="middle" fill="#6f879e">open Wi-Fi AP</text>
+    <text x="342" y="422" class="mono" font-size="11" text-anchor="middle" fill="#6f879e">192.168.4.1</text>
+  </g>
+
+  <!-- COLUMN 3: ESP-01S Relay v1.0 Board + 5 V input -->
+  <g id="relay-board">
+    <text x="584" y="194" font-size="15" text-anchor="middle" fill="#9fb3c8">ESP-01S Relay v1.0</text>
+
+    <!-- Blue PCB -->
+    <rect x="416" y="208" width="336" height="214" rx="10" fill="#1d5aa0" stroke="#2f74c4" stroke-width="2"/>
+    <g fill="#0b1622">
+      <circle cx="432" cy="224" r="5"/><circle cx="736" cy="224" r="5"/>
+      <circle cx="432" cy="406" r="5"/><circle cx="736" cy="406" r="5"/>
+    </g>
+
+    <!-- ESP-01S black module -->
+    <rect x="434" y="242" width="124" height="154" rx="4" fill="#18181c" stroke="#2c2c33"/>
+    <!-- Gold zig-zag PCB antenna -->
+    <polyline points="444,255 444,269 456,269 456,255 468,255 468,269 480,269 480,255 492,255 492,269 504,269 504,255 516,255 516,269 528,269 528,255 544,255" fill="none" stroke="#d4a640" stroke-width="3"/>
+    <rect x="462" y="294" width="44" height="44" rx="2" fill="#2b2b30"/>
+    <text x="484" y="320" font-size="8" text-anchor="middle" fill="#8b8b94">ESP8266</text>
+    <rect x="516" y="302" width="26" height="18" rx="1" fill="#2b2b30"/>
+    <text x="446" y="382" font-size="11" font-weight="700" fill="#e6edf3">ESP-01S</text>
+
+    <!-- Blue LED (GPIO2) in sync with relay -->
+    <circle cx="538" cy="376" r="5" fill="#1b3a5c"/>
+    <g class="morse-sos">
+      <circle cx="538" cy="376" r="18" fill="url(#glow-blue)"/>
+      <circle cx="538" cy="376" r="5.5" fill="#6cc0ff"/>
+    </g>
+    <text x="538" y="392" font-size="7.5" text-anchor="middle" fill="#9fb3c8">LED</text>
+
+    <!-- Blue SRD-05VDC-SL-C Relay -->
+    <rect x="576" y="226" width="128" height="118" rx="4" fill="#1f78d1" stroke="#5aa2e8"/>
+    <text x="640" y="260" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">SRD-05VDC-SL-C</text>
+    <text x="640" y="277" font-size="10" text-anchor="middle" fill="#d8e8fa">10A 250VAC</text>
+    <text x="640" y="291" font-size="10" text-anchor="middle" fill="#d8e8fa">10A 30VDC</text>
+
+    <!-- Internal relay switch indicator (shows relay clicking COM -> NO) -->
+    <rect x="590" y="301" width="100" height="35" rx="3" fill="#14569c" stroke="#478ed6" stroke-width="1"/>
+    <text x="596" y="320" font-size="8.5" fill="#b7d8fa">COM</text>
+    <text x="683" y="313" font-size="8.5" text-anchor="end" fill="#b7d8fa">NO</text>
+    <circle cx="628" cy="318" r="2.5" fill="#e6edf3"/>
+    <circle cx="656" cy="310" r="2.5" fill="#e6edf3"/>
+    <!-- Open switch arm -->
+    <line x1="628" y1="318" x2="654" y2="320" stroke="#9fb3c8" stroke-width="2" stroke-linecap="round"/>
+    <!-- Closed switch arm and click highlight in sync with morse-sos -->
+    <g class="morse-sos">
+      <line x1="628" y1="318" x2="656" y2="310" stroke="#f5b942" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="656" cy="310" r="7" fill="url(#glow-amber)"/>
+      <text x="642" y="332" font-size="7.5" font-weight="700" text-anchor="middle" fill="#ffe08a">CLICK</text>
+    </g>
+
+    <!-- Red power LED -->
+    <circle cx="586" cy="364" r="4.5" fill="#4f1c1c"/>
+    <g class="pwr-led-on">
+      <circle cx="586" cy="364" r="16" fill="url(#glow-red)"/>
+      <circle cx="586" cy="364" r="4.5" fill="#ff5a5a"/>
+    </g>
+    <text x="586" y="381" font-size="8" text-anchor="middle" fill="#d8e8fa">PWR</text>
+
+    <!-- 5 V header pins on PCB -->
+    <rect x="607" y="356" width="34" height="18" rx="2" fill="#111111"/>
+    <circle cx="615" cy="365" r="3" fill="#c9a24a"/>
+    <circle cx="633" cy="365" r="3" fill="#c9a24a"/>
+    <text x="624" y="352" font-size="8.5" text-anchor="middle" fill="#d8e8fa">5V IN</text>
+
+    <!-- Animated 5 V plug and wires (on top of PCB header, tucked behind 5 V power box) -->
+    <g class="plug-5v">
+      <path d="M615 382 C 615 430, 608 456, 608 492" fill="none" stroke="#e0473f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M633 382 C 633 430, 640 456, 640 492" fill="none" stroke="#2d343b" stroke-width="4" stroke-linecap="round"/>
+      <rect x="613" y="363" width="4" height="6" rx="1" fill="#c9a24a"/>
+      <rect x="631" y="363" width="4" height="6" rx="1" fill="#c9a24a"/>
+      <rect x="605" y="368" width="38" height="16" rx="2" fill="#222a33" stroke="#536578" stroke-width="1.5"/>
+      <text x="615" y="380" font-size="8.5" font-weight="700" text-anchor="middle" fill="#ff7a7a">+</text>
+      <text x="633" y="380" font-size="8.5" font-weight="700" text-anchor="middle" fill="#9fb3c8">-</text>
+    </g>
+
+    <!-- 5 V power supply source at bottom (on top of wire ends) -->
+    <rect x="556" y="484" width="136" height="44" rx="6" fill="#162738" stroke="#4a6580" stroke-width="1.5"/>
+    <text x="624" y="505" font-size="12" font-weight="700" text-anchor="middle" fill="#e6edf3">5 V power</text>
+    <text x="624" y="520" font-size="10" text-anchor="middle" fill="#9fb3c8">board supply only</text>
+
+    <!-- Green 3-screw terminal (NO, COM, NC) -->
+    <rect x="712" y="242" width="36" height="148" rx="3" fill="#2e9e5b" stroke="#47c27a"/>
+    <g fill="#c0c7cf" stroke="#7d8790">
+      <circle cx="730" cy="268" r="9"/>
+      <circle cx="730" cy="316" r="9"/>
+      <circle cx="730" cy="364" r="9"/>
+    </g>
+    <g stroke="#59636d" stroke-width="2">
+      <path d="M724 268 h12"/><path d="M724 316 h12"/><path d="M724 364 h12"/>
+    </g>
+    <text x="765" y="260" class="mono" font-size="11" font-weight="700" fill="#9fb3c8">NO</text>
+    <text x="765" y="308" class="mono" font-size="11" font-weight="700" fill="#9fb3c8">COM</text>
+    <text x="765" y="368" class="mono" font-size="11" fill="#6f879e">NC</text>
+  </g>
+
+  <!-- COLUMN 4: Separate Light Power Supply + Switched Wires + 3 Lights -->
+  <g id="output-circuit">
+    <!-- Light's own power supply -->
+    <rect x="774" y="454" width="166" height="58" rx="6" fill="#162738" stroke="#4a6580" stroke-width="1.5"/>
+    <text x="857" y="477" font-size="12" font-weight="700" text-anchor="middle" fill="#e6edf3">Light power supply</text>
+    <text x="857" y="494" font-size="10.5" text-anchor="middle" fill="#9fb3c8">12 V DC or mains (separate)</text>
+    <circle cx="810" cy="454" r="4" fill="#d4a640"/>
+    <circle cx="904" cy="454" r="4" fill="#8a96a3"/>
+
+    <!-- Wiring loop:
+         1) Light power (+) -> COM
+         2) NO -> Light input (924, 268)
+         3) Light return (924, 392) -> Light power (-)
+    -->
+    <path d="M810 450 V 332 C 810 316, 780 316, 739 316" fill="none" stroke="#d0d6de" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M739 268 H 924" fill="none" stroke="#d0d6de" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M924 392 H 904 V 450" fill="none" stroke="#8a96a3" stroke-width="3.5" stroke-linecap="round"/>
+
+    <!-- Highlight switched current loop when relay closes -->
+    <g class="morse-sos" fill="none" stroke="#f5b942" stroke-width="2.5" stroke-linecap="round" opacity="0.85">
+      <path d="M810 450 V 332 C 810 316, 780 316, 739 316"/>
+      <path d="M739 268 H 924"/>
+      <path d="M924 392 H 904 V 450"/>
+    </g>
+
+    <!-- Junction dots connecting to whichever light is displayed -->
+    <circle cx="924" cy="268" r="4" fill="#f5b942"/>
+    <circle cx="924" cy="392" r="4" fill="#8a96a3"/>
+
+    <!-- Caption: Relay is a switch -->
+    <text x="995" y="542" font-size="13" font-weight="700" text-anchor="middle" fill="#f5b942">The relay is a switch: your light keeps its own power.</text>
+
+    <!-- LIGHT 1: Signal lamp -->
+    <g class="light-1">
+      <!-- Leads from fixed COM/NO terminals -->
+      <path d="M924 268 C 940 268, 944 298, 958 298" fill="none" stroke="#d0d6de" stroke-width="3"/>
+      <path d="M924 392 C 940 392, 944 358, 958 358" fill="none" stroke="#8a96a3" stroke-width="3"/>
+
+      <!-- Lit beam & glow -->
+      <g class="morse-sos">
+        <polygon points="1044,278 1044,376 1264,218 1264,436" fill="url(#beam-lamp)"/>
+        <circle cx="1044" cy="327" r="68" fill="url(#glow-amber)"/>
+      </g>
+
+      <!-- Lamp housing -->
+      <rect x="954" y="274" width="90" height="106" rx="15" fill="#2f3e4e" stroke="#5d7085" stroke-width="2"/>
+      <g stroke="#45576a" stroke-width="2">
+        <path d="M972 290 v74"/><path d="M988 290 v74"/><path d="M1004 290 v74"/><path d="M1020 290 v74"/>
+      </g>
+      <rect x="978" y="380" width="42" height="16" fill="#2f3e4e"/>
+      <rect x="958" y="396" width="82" height="12" rx="4" fill="#3b4d60"/>
+
+      <!-- Lens (off vs lit) -->
+      <ellipse cx="1042" cy="327" rx="11" ry="46" fill="#46586b" stroke="#6f879e" stroke-width="1.5"/>
+      <g class="morse-sos">
+        <ellipse cx="1042" cy="327" rx="11" ry="46" fill="#fff4c2"/>
+        <!-- SEND bars inside beam -->
+        <g fill="#ffd25e">
+          <rect x="1068" y="323" width="7" height="7" rx="3.5"/><rect x="1080" y="323" width="7" height="7" rx="3.5"/><rect x="1092" y="323" width="7" height="7" rx="3.5"/>
+          <rect x="1111" y="323" width="7" height="7" rx="3.5"/>
+          <rect x="1130" y="323" width="19" height="7" rx="3.5"/><rect x="1154" y="323" width="7" height="7" rx="3.5"/>
+          <rect x="1173" y="323" width="19" height="7" rx="3.5"/><rect x="1197" y="323" width="7" height="7" rx="3.5"/><rect x="1209" y="323" width="7" height="7" rx="3.5"/>
+        </g>
+        <text x="1142" y="358" class="mono" font-size="13" font-weight="700" text-anchor="middle" fill="#ffe08a">S  E  N  D</text>
+      </g>
+
+      <text x="1085" y="438" font-size="13" text-anchor="middle" fill="#c9d6e2">Signal lamp · Morse SEND</text>
+    </g>
+
+    <!-- LIGHT 2: String of LED bulbs (all light together) -->
+    <g class="light-2">
+      <!-- Leads from fixed COM/NO terminals to festoon cord -->
+      <path d="M924 268 C 938 268, 942 232, 958 232" fill="none" stroke="#d0d6de" stroke-width="3"/>
+      <path d="M924 392 C 940 392, 946 244, 958 242" fill="none" stroke="#8a96a3" stroke-width="3"/>
+
+      <!-- Festoon cable -->
+      <path d="M956 232 Q 1085 268 1222 232" fill="none" stroke="#3c4c5c" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- 5 hanging sockets + off bulbs -->
+      <g>
+        <rect x="969" y="236" width="12" height="15" rx="2" fill="#2a3642"/>
+        <circle cx="975" cy="268" r="17" fill="#2b3d4f" stroke="#5d7085" stroke-width="1.5"/>
+
+        <rect x="1024" y="246" width="12" height="15" rx="2" fill="#2a3642"/>
+        <circle cx="1030" cy="278" r="17" fill="#2b3d4f" stroke="#5d7085" stroke-width="1.5"/>
+
+        <rect x="1079" y="250" width="12" height="15" rx="2" fill="#2a3642"/>
+        <circle cx="1085" cy="282" r="17" fill="#2b3d4f" stroke="#5d7085" stroke-width="1.5"/>
+
+        <rect x="1134" y="246" width="12" height="15" rx="2" fill="#2a3642"/>
+        <circle cx="1140" cy="278" r="17" fill="#2b3d4f" stroke="#5d7085" stroke-width="1.5"/>
+
+        <rect x="1189" y="236" width="12" height="15" rx="2" fill="#2a3642"/>
+        <circle cx="1195" cy="268" r="17" fill="#2b3d4f" stroke="#5d7085" stroke-width="1.5"/>
+      </g>
+
+      <!-- All 5 bulbs light together in sync with morse-sos -->
+      <g class="morse-sos">
+        <circle cx="975" cy="268" r="46" fill="url(#glow-amber)"/>
+        <circle cx="1030" cy="278" r="46" fill="url(#glow-amber)"/>
+        <circle cx="1085" cy="282" r="46" fill="url(#glow-amber)"/>
+        <circle cx="1140" cy="278" r="46" fill="url(#glow-amber)"/>
+        <circle cx="1195" cy="268" r="46" fill="url(#glow-amber)"/>
+
+        <g fill="#fff2b2" stroke="#ffd25e" stroke-width="1.5">
+          <circle cx="975" cy="268" r="17"/>
+          <circle cx="1030" cy="278" r="17"/>
+          <circle cx="1085" cy="282" r="17"/>
+          <circle cx="1140" cy="278" r="17"/>
+          <circle cx="1195" cy="268" r="17"/>
+        </g>
+        <!-- FOOD Morse bars below LED bulbs -->
+        <g fill="#ffd25e">
+          <rect x="965" y="336" width="6" height="6" rx="3"/><rect x="975" y="336" width="6" height="6" rx="3"/><rect x="985" y="336" width="18" height="6" rx="3"/><rect x="1007" y="336" width="6" height="6" rx="3"/>
+          <rect x="1023" y="336" width="18" height="6" rx="3"/><rect x="1045" y="336" width="18" height="6" rx="3"/><rect x="1067" y="336" width="18" height="6" rx="3"/>
+          <rect x="1095" y="336" width="18" height="6" rx="3"/><rect x="1117" y="336" width="18" height="6" rx="3"/><rect x="1139" y="336" width="18" height="6" rx="3"/>
+          <rect x="1167" y="336" width="18" height="6" rx="3"/><rect x="1189" y="336" width="6" height="6" rx="3"/><rect x="1199" y="336" width="6" height="6" rx="3"/>
+        </g>
+        <text x="1085" y="366" class="mono" font-size="13" font-weight="700" text-anchor="middle" fill="#ffe08a">F  O  O  D</text>
+      </g>
+
+      <text x="1085" y="438" font-size="13" text-anchor="middle" fill="#c9d6e2">String of LED bulbs · Morse FOOD</text>
+    </g>
+
+    <!-- LIGHT 3: Lighthouse -->
+    <g class="light-3">
+      <!-- Leads from fixed COM/NO terminals to lighthouse base -->
+      <path d="M924 268 C 948 268, 954 352, 984 352" fill="none" stroke="#d0d6de" stroke-width="3"/>
+      <path d="M924 392 H 980" fill="none" stroke="#8a96a3" stroke-width="3"/>
+
+      <!-- Pulsing lighthouse beam -->
+      <g class="morse-sos">
+        <polygon points="1034,214 1034,244 1264,158 1264,304" fill="url(#beam-lh)"/>
+        <circle cx="1020" cy="229" r="64" fill="url(#glow-amber)"/>
+      </g>
+
+      <!-- Rocky base / keeper house -->
+      <path d="M960 406 Q 985 384 1020 388 Q 1055 384 1082 406 Z" fill="#2c3c4c"/>
+      <rect x="974" y="368" width="24" height="24" rx="2" fill="#3a4c5e"/>
+      <polygon points="971,368 986,356 1001,368" fill="#c94b4b"/>
+
+      <!-- Striped lighthouse tower -->
+      <g clip-path="url(#lh-tower-clip)">
+        <rect x="985" y="248" width="70" height="36" fill="#e6edf3"/>
+        <rect x="985" y="284" width="70" height="36" fill="#cf4a4a"/>
+        <rect x="985" y="320" width="70" height="36" fill="#e6edf3"/>
+        <rect x="985" y="356" width="70" height="36" fill="#cf4a4a"/>
+      </g>
+      <polygon points="1002,248 1038,248 1052,390 988,390" fill="none" stroke="#6f879e" stroke-width="1.5"/>
+
+      <!-- Gallery & lantern room -->
+      <rect x="996" y="242" width="48" height="6" rx="2" fill="#33475c"/>
+      <rect x="1005" y="216" width="30" height="26" rx="2" fill="#2a3d52" stroke="#6f879e" stroke-width="1.5"/>
+      <polygon points="1001,216 1020,200 1039,216" fill="#cf4a4a"/>
+      <circle cx="1020" cy="198" r="3" fill="#f5b942"/>
+
+      <!-- Lit lantern glass -->
+      <g class="morse-sos">
+        <rect x="1007" y="218" width="26" height="22" rx="2" fill="#fff4c2"/>
+        <!-- SEND Morse bars inside lighthouse beam -->
+        <g fill="#ffd25e">
+          <rect x="1072" y="224" width="6" height="6" rx="3"/><rect x="1082" y="224" width="6" height="6" rx="3"/><rect x="1092" y="224" width="6" height="6" rx="3"/>
+          <rect x="1108" y="224" width="6" height="6" rx="3"/>
+          <rect x="1124" y="224" width="18" height="6" rx="3"/><rect x="1146" y="224" width="6" height="6" rx="3"/>
+          <rect x="1162" y="224" width="18" height="6" rx="3"/><rect x="1184" y="224" width="6" height="6" rx="3"/><rect x="1194" y="224" width="6" height="6" rx="3"/>
+        </g>
+        <text x="1136" y="252" class="mono" font-size="13" font-weight="700" text-anchor="middle" fill="#ffe08a">S  E  N  D</text>
+      </g>
+
+      <text x="1085" y="438" font-size="13" text-anchor="middle" fill="#c9d6e2">Lighthouse · SEND (or Fl(3) 10s)</text>
+    </g>
+  </g>
+
+  <!-- Bottom Steps Row -->
+  <g id="steps-row" transform="translate(0, 578)">
+    <!-- Step 1: Power -->
+    <g transform="translate(54, 0)">
+      <rect x="0" y="0" width="178" height="40" rx="20" fill="#132334" stroke="#28415a"/>
+      <circle cx="22" cy="20" r="12" fill="#1d3145" stroke="#3c5a78"/>
+      <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#9fb3c8">1</text>
+      <text x="44" y="25" font-size="16" fill="#6f879e">Power</text>
+      <g class="step-1-on">
+        <rect x="0" y="0" width="178" height="40" rx="20" fill="#1a3147" stroke="#f5b942" stroke-width="2"/>
+        <circle cx="22" cy="20" r="12" fill="#f5b942"/>
+        <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1622">1</text>
+        <text x="44" y="25" font-size="16" font-weight="700" fill="#ffffff">Power</text>
+      </g>
+    </g>
+
+    <!-- Step 2: Join Wi-Fi -->
+    <g transform="translate(262, 0)">
+      <rect x="0" y="0" width="222" height="40" rx="20" fill="#132334" stroke="#28415a"/>
+      <circle cx="22" cy="20" r="12" fill="#1d3145" stroke="#3c5a78"/>
+      <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#9fb3c8">2</text>
+      <text x="44" y="25" font-size="16" fill="#6f879e">Join Wi-Fi</text>
+      <g class="step-2-on">
+        <rect x="0" y="0" width="222" height="40" rx="20" fill="#1a3147" stroke="#f5b942" stroke-width="2"/>
+        <circle cx="22" cy="20" r="12" fill="#f5b942"/>
+        <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1622">2</text>
+        <text x="44" y="25" font-size="16" font-weight="700" fill="#ffffff">Join Wi-Fi</text>
+      </g>
+    </g>
+
+    <!-- Step 3: Type and TRANSMIT -->
+    <g transform="translate(514, 0)">
+      <rect x="0" y="0" width="320" height="40" rx="20" fill="#132334" stroke="#28415a"/>
+      <circle cx="22" cy="20" r="12" fill="#1d3145" stroke="#3c5a78"/>
+      <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#9fb3c8">3</text>
+      <text x="44" y="25" font-size="16" fill="#6f879e">Type and TRANSMIT</text>
+      <g class="step-3-on">
+        <rect x="0" y="0" width="320" height="40" rx="20" fill="#1a3147" stroke="#f5b942" stroke-width="2"/>
+        <circle cx="22" cy="20" r="12" fill="#f5b942"/>
+        <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1622">3</text>
+        <text x="44" y="25" font-size="16" font-weight="700" fill="#ffffff">Type and TRANSMIT</text>
+      </g>
+    </g>
+
+    <!-- Step 4: Your light flashes it -->
+    <g transform="translate(864, 0)">
+      <rect x="0" y="0" width="362" height="40" rx="20" fill="#132334" stroke="#28415a"/>
+      <circle cx="22" cy="20" r="12" fill="#1d3145" stroke="#3c5a78"/>
+      <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#9fb3c8">4</text>
+      <text x="44" y="25" font-size="16" fill="#6f879e">Your light flashes it</text>
+      <g class="step-4-on">
+        <rect x="0" y="0" width="362" height="40" rx="20" fill="#1a3147" stroke="#f5b942" stroke-width="2"/>
+        <circle cx="22" cy="20" r="12" fill="#f5b942"/>
+        <text x="22" y="25" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1622">4</text>
+        <text x="44" y="25" font-size="16" font-weight="700" fill="#ffffff">Your light flashes it</text>
+      </g>
+    </g>
+  </g>
+</svg>

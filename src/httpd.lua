@@ -2,6 +2,7 @@
 --
 --   GET  /                 web UI (gzipped, from the LFS module "www")
 --   GET  /api/status       transmitter state
+--   GET  /api/sys          chip and firmware facts (see sysinfo.lua)
 --   POST /api/send         start a transmission (see job.lua)
 --   POST /api/stop         stop and clear "resume on boot"
 --   POST /api/manual       {"on":true|false} drive the output by hand
@@ -166,6 +167,8 @@ local function handle(sock, req, cfg)
     return serve_ui(sock)
   elseif p == "/api/status" then
     return json(sock, job.status())
+  elseif m == "GET" and p == "/api/sys" then
+    return json(sock, require("sysinfo").get())
   elseif m == "POST" and p == "/api/send" then
     manual_off:unregister() -- a pending manual cut-off must not cut a message
     local ok, r = pcall(function() return job.start(decode(req.body), cfg) end)

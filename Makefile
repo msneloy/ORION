@@ -1,7 +1,8 @@
 # ORION build, test and flash.  Run `make` for the list of targets.
 #
 # Needs: lua-5.1, busted, luacheck, luacov (LuaRocks), esptool (pip),
-#        git, gzip, and podman or docker for the firmware build.
+#        git, gzip, podman or docker for the firmware build, and
+#        ImageMagick for `make social` only.
 
 # ---- Pinned inputs (change deliberately, then rebuild) -----------------------
 NODEMCU_REPO   := https://github.com/nodemcu/nodemcu-firmware.git
@@ -36,7 +37,7 @@ LFS_ADDR   = $$(printf '0x%x' $$(( 0x40200000 + $(LFS_OFFSET) )))
 FLASH_ARGS := --flash-mode dout --flash-size 1MB
 
 .DEFAULT_GOAL := help
-.PHONY: help check test lint coverage firmware lfs image site flash flash-clean update clean distclean FORCE
+.PHONY: help check test lint coverage firmware lfs image site social flash flash-clean update clean distclean FORCE
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -99,6 +100,12 @@ site: $(IMAGE) site/index.html ## Web flasher page (ESP Web Tools) for GitHub Pa
 	rm -rf $(SITE) && mkdir -p $(SITE)
 	cp site/index.html $(IMAGE) $(SITE)/
 	sed 's/@VERSION@/$(VERSION)/' site/manifest.json > $(SITE)/manifest.json
+
+social: $(BUILD)/social-preview.png ## Render the GitHub social preview PNG (ImageMagick)
+
+$(BUILD)/social-preview.png: docs/orion.svg
+	@mkdir -p $(BUILD)
+	magick -background none $< $@
 
 # ---- Device --------------------------------------------------------------------
 flash: $(IMAGE) ## Flash firmware + ORION, keeping saved settings

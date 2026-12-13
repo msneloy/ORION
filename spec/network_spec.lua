@@ -106,6 +106,12 @@ describe("HTTP request handling", function()
     assert.is_false(relay.get())
   end)
 
+  it("serves the system facts as JSON", function()
+    local r = request("GET", "/api/sys")
+    assert.truthy(r:find("200 OK", 1, true))
+    assert.truthy(r:find("application/json", 1, true))
+  end)
+
   it("reports bad transmissions as 400 with a clean message", function()
     local r = request("POST", "/api/send", { mode = "nope", text = "x" })
     assert.truthy(r:find("400 Bad Request", 1, true))

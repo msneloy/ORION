@@ -1,14 +1,23 @@
-# ORION
+<h1 align="center">ORION</h1>
 
-[![CI](https://github.com/msneloy/ORION/actions/workflows/ci.yml/badge.svg)](https://github.com/msneloy/ORION/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/msneloy/ORION?include_prereleases)](https://github.com/msneloy/ORION/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+<p align="center">
+  <b><ins>O</ins></b>ptical <b><ins>R</ins></b>elay for <b><ins>I</ins></b>nformation and <b><ins>O</ins></b>perational <b><ins>N</ins></b>avigation
+</p>
 
-**Optical Relay for Information and Operational Navigation.** ORION turns a cheap
-ESP-01S relay board into a signalling light you control from a phone. Connect a lamp,
-join its Wi-Fi, type a message, and ORION flashes it in Morse code or another
-signalling method. Uses include a ship's signal lamp, a mast light, an emergency
-beacon or a lighthouse rhythm.
+<p align="center">
+  <a href="https://github.com/msneloy/ORION/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/msneloy/ORION/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/msneloy/ORION/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/msneloy/ORION?include_prereleases"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green.svg"></a>
+</p>
+
+<p align="center">
+  <img src="docs/orion-animated.svg" width="100%" alt="Animation: power the ESP-01S relay board, join its ORION Wi-Fi from a phone, type a message and press TRANSMIT. The relay flashes it in Morse on a signal lamp, a string of LED bulbs and a lighthouse, each on its own power supply.">
+</p>
+
+ORION turns a cheap ESP-01S relay board into a signalling light you control from a
+phone. Connect a light, join its Wi-Fi, type a message, and ORION flashes it in Morse
+code or another signalling method. The light can be a ship's signal lamp, a string of
+LED bulbs, a mast light, an emergency beacon or a lighthouse.
 
 No app, no internet and no account needed. Free and open source.
 
@@ -51,13 +60,39 @@ esptool --chip esp8266 write-flash 0x0 orion.bin
 The blue LED on the ESP-01S flashes whatever the lamp is sending, so you can check a
 transmission without looking at the lamp.
 
+## The control page
+
+<p align="center">
+  <img src="docs/ui-desktop.png" width="74%" alt="ORION control page on a desktop: message and transmission settings on the left, telemetry, distress buttons, manual key and system stats in the middle, and the ship signal list on the right">
+  <img src="docs/ui-phone.png" width="22%" alt="ORION control page on a phone: one column with the message box, TRANSMIT button and telemetry">
+</p>
+
+A console-style dashboard that fits on one screen on a desktop and stacks into one
+column on a phone. It is served by the module itself, so it works with no internet.
+
+- **Message:** type, tick *Repeat until stopped*, press **TRANSMIT**. **STOP** is always
+  at the top.
+- **Telemetry:** a lamp that lights with the output, the job's state, mode, pass, unit
+  and progress, the measured switch rate and a relay-wear estimate.
+- **Distress:** SOS in Morse, or the ICS signal NC, repeated until stopped.
+- **Ship signals:** every International Code of Signals letter with its meaning. Search
+  ("fire", "pilot", "tug"), then tap a letter to send it.
+- **Manual key:** the output is on while you hold it.
+- **System:** live facts from the ESP8266: CPU clock, uptime, free RAM, code and
+  settings storage, flash, Wi-Fi clients and channel, relay cycles, the reason for the
+  last reset, chip ID and NodeMCU version. (The ESP8266 has no temperature sensor and
+  NodeMCU reports no CPU load, so neither is shown.)
+- **Crypto** and **Settings** tabs: one-time pads and decryption; Wi-Fi, login, call
+  sign and output options.
+- The UTC clock comes from your phone or computer: the module has no clock of its own.
+
 ## Transmission modes
 
 | Mode | What it is | Use |
 | --- | --- | --- |
 | Morse (ITU) | International Morse, 1–40 WPM (default 8), prosigns `<AR> <BT> <KN> <SK> <AS> <SOS>` | Signal lamp, distress |
 | Flashing-light procedure | Morse wrapped as `AA AA AA DE <callsign> <BT> … <AR>` (International Code of Signals) | Calling another ship |
-| ICS single-letter signals | Tap a letter to read its meaning, then send it: O man overboard, U running into danger, V/W assistance… | Standard short signals |
+| ICS single-letter signals | Every letter listed with its meaning, searchable; tap one to send it: O man overboard, U running into danger, V/W assistance… | Standard short signals |
 | Tap code | 5×5 square as flash groups (row, then column; K = C) | Simple, low-rate signalling |
 | Light rhythm (IALA) | F, Fl, Fl(n), LFl, Q, VQ, UQ, Iso, Oc, Mo(X) with period; cardinal, isolated-danger and safe-water presets | Lighthouses and buoys |
 | Optical serial 8N1 | UART framing: a phototransistor on any UART RX pin decodes it | Machine to machine |
@@ -134,6 +169,7 @@ two, so flashing it never touches your settings.
 | Request | Body / result |
 | --- | --- |
 | `GET /api/status` | `{state, mode, pos, len, rep, reps, unit, out, heap, rate, version}`; `rate` is measured switches per hour |
+| `GET /api/sys` | Chip facts as NodeMCU reports them: `{hw, lfs, sw, fs, boot, cpu, up, heap, clients, ch, switches}` |
 | `POST /api/send` | `{mode, text, wpm, tap_ms, bit_ms, light:{kind,n,period,letter,lfl}, repeat, gap, persist}` |
 | `POST /api/stop` | Stops and clears resume |
 | `POST /api/manual` | `{on: true\|false}`. An "on" switches itself off after 10 s. |
