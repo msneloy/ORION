@@ -37,8 +37,11 @@ local function lfs_offset(image)
   return IROM0_FLASH + math.floor((size + PT_CHUNK - 1) / PT_CHUNK) * PT_CHUNK
 end
 
-if arg and arg[1] then
-  local f = assert(io.open(arg[1], "rb"))
+-- Run as a script, the chunk's varargs are the command-line arguments;
+-- loaded with dofile (as the tests do) they are empty.
+local path = ...
+if path then
+  local f = assert(io.open(path, "rb"))
   local image = f:read("*a")
   f:close()
   print(string.format("0x%x", lfs_offset(image)))

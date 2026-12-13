@@ -11,11 +11,7 @@ describe("embed tool", function()
     f:write(data)
     f:close()
 
-    local saved = _G.arg
-    _G.arg = { input, output, "1000" }
-    local ok, err = pcall(dofile, "tools/embed.lua")
-    _G.arg = saved
-    assert(ok, err)
+    assert(loadfile("tools/embed.lua"))(input, output, "1000")
 
     local chunks = dofile(output)
     os.remove(input)

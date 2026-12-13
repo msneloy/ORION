@@ -3,7 +3,8 @@
 -- NodeMCU cannot hold a single string over ~4 KB, hence the chunks.
 --   lua-5.1 tools/embed.lua <input> <output.lua> [chunk_bytes]
 
-local input, output, size = arg[1], arg[2], tonumber(arg[3] or 1024)
+local input, output, size = ...
+size = tonumber(size or 1024)
 assert(input and output, "usage: embed.lua <input> <output.lua> [chunk_bytes]")
 
 local f = assert(io.open(input, "rb"))
