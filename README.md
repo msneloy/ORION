@@ -205,6 +205,7 @@ pip install -r requirements.txt
 ```text
 make check        lint and unit tests (what CI runs)
 make coverage     unit tests with a coverage report
+make hil          hardware-in-the-loop tests on a real board (see hil/README.md)
 make firmware     build NodeMCU at the pinned commit, in a container
 make image        build/orion.bin: firmware + LFS image
 make update       flash only the ORION code (fast; settings kept)
@@ -217,7 +218,9 @@ pinned in the `Makefile`. Our NodeMCU configuration (module list, LFS size, LFS 
 in `firmware/config/`.
 
 The unit tests run the real `src/` modules under Lua 5.1, the version NodeMCU uses, with
-the NodeMCU modules mocked in `spec/helpers/nodemcu.lua`.
+the NodeMCU modules mocked in `spec/helpers/nodemcu.lua`. The hardware-in-the-loop tests
+in [`hil/`](hil/README.md) run against a real board; their README lists what is done and
+the next steps, if you would like to help.
 
 **On the chip:** after reset the output is forced off, then ORION waits 3 s. Type
 `ORION_ABORT = true` at the serial console (115200 baud) during the wait to stay at the
