@@ -1,2 +1,7 @@
 build/
 luacov.*.out
+.venv/
+__pycache__/
+.pytest_cache/
+hil/report.xml
+hil/serial.log

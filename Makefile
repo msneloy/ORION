@@ -37,7 +37,7 @@ LFS_ADDR   = $$(printf '0x%x' $$(( 0x40200000 + $(LFS_OFFSET) )))
 FLASH_ARGS := --flash-mode dout --flash-size 1MB
 
 .DEFAULT_GOAL := help
-.PHONY: help check test lint coverage firmware lfs image site social flash flash-clean update clean distclean FORCE
+.PHONY: help check test lint coverage hil firmware lfs image site social flash flash-clean update clean distclean FORCE
 
 help: ## Show this help
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
@@ -56,6 +56,14 @@ coverage: ## Unit tests with a coverage report (luacov)
 	$(BUSTED) --coverage
 	$(LUACOV)
 	@sed -n '/^Summary/,$$p' luacov.report.out
+
+# ---- Hardware-in-the-loop tests (board attached; see hil/README.md) ----------
+# Not part of `check`: CI has no board. Uses .venv if it exists.
+HIL_PY   ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+HIL_ARGS ?=
+
+hil: ## Hardware-in-the-loop tests on the attached board (HIL_ARGS=... for pytest)
+	$(HIL_PY) -m pytest hil --port $(PORT) --junitxml=hil/report.xml $(HIL_ARGS)
 
 # ---- Firmware: NodeMCU at a pinned commit, our module/LFS config -------------
 firmware: $(FW) ## Build the NodeMCU firmware and luac.cross in a container

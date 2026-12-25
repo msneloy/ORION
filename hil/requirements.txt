@@ -1,0 +1,5 @@
+# Hardware-in-the-loop test suite (see hil/README.md).
+#   python3 -m venv .venv && .venv/bin/pip install -r hil/requirements.txt
+pytest==9.2.0
+pyserial==3.5
+requests==2.34.2
