@@ -6,13 +6,30 @@ src/wifi_ap.lua), so a change to those messages shows up here as a failure.
 """
 from __future__ import annotations
 
+import pathlib
 import re
+import socket
 import threading
 import time
 
 import requests
 import serial
 import serial.threaded
+
+SRC = pathlib.Path(__file__).resolve().parent.parent / "src"
+
+
+def lua_const(module: str, name: str) -> int:
+    """Read a numeric `local NAME = 123` from src/<module>.lua.
+
+    The tests take limits from the firmware source instead of repeating
+    the numbers, so changing a limit there cannot leave a test behind.
+    """
+    text = (SRC / f"{module}.lua").read_text(encoding="utf-8")
+    m = re.search(rf"^local {name}\s*=\s*(\d+)", text, re.M)
+    if not m:
+        raise LookupError(f"no `local {name} = <number>` in src/{module}.lua")
+    return int(m.group(1))
 
 # Start-up lines, in the order the firmware prints them.
 STARTING = r"ORION (?P<version>\S+): starting in 3 s"
@@ -116,6 +133,7 @@ class Api:
     """
 
     def __init__(self, host: str = "192.168.4.1", password: str | None = None):
+        self.host = host
         self.base = f"http://{host}"
         self.http = requests.Session()
         if password:  # web login set in Settings; the user name is fixed
@@ -128,6 +146,23 @@ class Api:
     def post(self, path: str, **kw) -> requests.Response:
         kw.setdefault("timeout", 5)
         return self.http.post(self.base + path, **kw)
+
+    def raw(self, data: bytes, timeout: float = 5.0) -> bytes:
+        """Send bytes as they are over TCP and return everything the board
+        answers until it closes the connection.
+
+        For requests that requests itself would refuse to send or would fix
+        up, such as a Content-Length that doesn't match the body.
+        """
+        out = b""
+        with socket.create_connection((self.host, 80), timeout=timeout) as s:
+            s.sendall(data)
+            try:
+                while chunk := s.recv(4096):
+                    out += chunk
+            except ConnectionResetError:
+                pass  # the board may close before reading what is left
+        return out
 
     def wait_up(self, timeout: float = 30.0) -> bool:
         """Poll /api/status until the board answers, e.g. after a reboot while
