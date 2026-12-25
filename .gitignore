@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 hil/report.xml
 hil/serial.log
+.vscode/
