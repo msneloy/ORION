@@ -111,9 +111,11 @@ site: $(IMAGE) site/index.html ## Web flasher page (ESP Web Tools) for GitHub Pa
 
 social: $(BUILD)/social-preview.png ## Render the GitHub social preview PNG (ImageMagick)
 
-$(BUILD)/social-preview.png: docs/orion.svg
+# GitHub's recommended 1280x640: the dashboard screenshot, scaled to fit and
+# padded with the page's background colour (--bg in www/index.html).
+$(BUILD)/social-preview.png: docs/dashboard-transmit.png
 	@mkdir -p $(BUILD)
-	magick -background none $< $@
+	magick $< -resize 1280x640 -background '#06090c' -gravity center -extent 1280x640 -strip $@
 
 # ---- Device --------------------------------------------------------------------
 flash: $(IMAGE) ## Flash firmware + ORION, keeping saved settings

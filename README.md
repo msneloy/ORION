@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/orion-animated.svg" width="100%" alt="Animation: power the ESP-01S relay board, join its ORION Wi-Fi from a phone, type a message and press TRANSMIT. The relay flashes it in Morse on a signal lamp, a string of LED bulbs and a lighthouse, each on its own power supply.">
+  <img src="docs/dashboard-transmit.png" width="100%" alt="ORION dashboard on a 1920×1080 screen, sending SOS: message and transmission settings on the left, telemetry, distress buttons, manual key and ESP8266 system stats in the middle, and the International Code of Signals list on the right">
 </p>
 
 ORION turns a cheap ESP-01S relay board into a signalling light you control from a
@@ -62,13 +62,24 @@ transmission without looking at the lamp.
 
 ## The control page
 
+A full-screen dashboard that fills any 16:9 display, from 1366×768 to 4K, with no
+scrolling. It is served by the module itself, so it works with no internet. The
+**Transmit** tab is shown at the top of this page; the other two tabs are below.
+
+**Crypto** tab:
+
 <p align="center">
-  <img src="docs/ui-desktop.png" width="74%" alt="ORION control page on a desktop: message and transmission settings on the left, telemetry, distress buttons, manual key and system stats in the middle, and the ship signal list on the right">
-  <img src="docs/ui-phone.png" width="22%" alt="ORION control page on a phone: one column with the message box, TRANSMIT button and telemetry">
+  <img src="docs/dashboard-crypto.png" width="100%" alt="Crypto tab: one-time pad generator on the left, decryption of received text on the right">
 </p>
 
-A console-style dashboard that fits on one screen on a desktop and stacks into one
-column on a phone. It is served by the module itself, so it works with no internet.
+**Settings** tab:
+
+<p align="center">
+  <img src="docs/dashboard-settings.png" width="100%" alt="Settings tab: network, web login, station call sign and output options">
+</p>
+
+The top bar holds the tabs, the live output lamp, the job state, the network name, a
+UTC clock and **STOP**, which is always visible.
 
 - **Message:** type, tick *Repeat until stopped*, press **TRANSMIT**. **STOP** is always
   at the top.

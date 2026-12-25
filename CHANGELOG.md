@@ -13,8 +13,10 @@ taken from its section below.
   settings storage, flash, Wi-Fi clients and channel, relay cycles, last reset
   reason, chip ID, NodeMCU version), served by the new `GET /api/sys`.
 - The ICS signal R ("Received"), missing from the list before.
-- README: the full name, an animated how-it-works illustration and screenshots of
-  the control page. `make social` renders the GitHub social preview image.
+- README: the full name and screenshots of the dashboard's three tabs. `make social`
+  renders the GitHub social preview image.
+- Hardware-in-the-loop tests (`make hil`) with pytest: boot, access point, web page
+  and captive portal, run against a board on a serial port.
 
 ### Changed
 
