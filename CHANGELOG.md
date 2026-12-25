@@ -18,8 +18,10 @@ taken from its section below.
 
 ### Changed
 
-- The control page is redesigned as a ship's console. On a desktop it fits on one
-  screen in three columns, with the tabs in the top bar; on a phone it is one column.
+- The control page is redesigned as a ship's console. On a 16:9 desktop screen, from
+  1366×768 to 4K, it is a full-screen dashboard in three columns that scales with the
+  screen and never scrolls, with the tabs in the top bar; on a phone it is one column.
+  Status messages appear briefly and then hide.
 - The header spells out "Optical Relay for Information and Operational Navigation",
   with the ORION initials highlighted, animated, and lit while the output is on.
 - Ship signals are listed with their meanings and a search box; tap a letter to send.
