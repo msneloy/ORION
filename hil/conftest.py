@@ -22,7 +22,7 @@ import subprocess
 import pytest
 import serial
 
-from orion import Board
+from orion import Api, Board
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LOG = pathlib.Path(__file__).resolve().parent / "serial.log"
@@ -43,6 +43,10 @@ def pytest_addoption(parser):
     g.addoption("--flash", action="store_true",
                 help="run `make update` before testing: writes the current code "
                      "to the board and keeps its saved settings")
+    g.addoption("--host", default="192.168.4.1",
+                help="board address on its Wi-Fi network (default: %(default)s)")
+    g.addoption("--ui-pass", default=None,
+                help="web login password, if one is set in Settings")
 
 
 @pytest.fixture(scope="session")
@@ -92,3 +96,21 @@ def board(request, port, flashed):
     yield b
     LOG.write_text("\n".join(b.lines()) + "\n", encoding="utf-8")
     b.close()
+
+
+@pytest.fixture(scope="session")
+def api(request):
+    """HTTP client for the board, or skip if this computer can't reach it.
+
+    Independent of `board`: the Wi-Fi tests need the network, not the serial
+    port, so they also run with the board on a plain USB power supply.
+    """
+    a = Api(request.config.getoption("--host"), request.config.getoption("--ui-pass"))
+    # Long enough for this computer to rejoin after the boot test resets the
+    # board (the access point disappears for a few seconds).
+    if not a.wait_up(timeout=25):
+        pytest.skip(f"no answer from {a.base}: join this computer to the "
+                    "ORION Wi-Fi network (ORION-XXXX), or pass --host")
+    if a.get("/api/status").status_code == 401:
+        pytest.skip("the board has a web login: pass --ui-pass")
+    return a

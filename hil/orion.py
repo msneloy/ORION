@@ -10,6 +10,7 @@ import re
 import threading
 import time
 
+import requests
 import serial
 import serial.threaded
 
@@ -105,3 +106,38 @@ class Board:
         time.sleep(0.1)
         self._ser.rts = False
         return m
+
+
+class Api:
+    """HTTP client for the board's web server (src/httpd.lua).
+
+    The board is its own access point at 192.168.4.1 (src/wifi_ap.lua), so
+    this computer must be joined to the ORION Wi-Fi network to reach it.
+    """
+
+    def __init__(self, host: str = "192.168.4.1", password: str | None = None):
+        self.base = f"http://{host}"
+        self.http = requests.Session()
+        if password:  # web login set in Settings; the user name is fixed
+            self.http.auth = ("orion", password)
+
+    def get(self, path: str, **kw) -> requests.Response:
+        kw.setdefault("timeout", 5)
+        return self.http.get(self.base + path, **kw)
+
+    def post(self, path: str, **kw) -> requests.Response:
+        kw.setdefault("timeout", 5)
+        return self.http.post(self.base + path, **kw)
+
+    def wait_up(self, timeout: float = 30.0) -> bool:
+        """Poll /api/status until the board answers, e.g. after a reboot while
+        this computer reconnects to the access point. True if it answered."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                if self.get("/api/status", timeout=2).status_code in (200, 401):
+                    return True
+            except requests.RequestException:
+                pass
+            time.sleep(0.5)
+        return False
